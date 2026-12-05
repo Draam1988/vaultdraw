@@ -4,6 +4,8 @@ import { updatePageSetup } from "@excalidraw/excalidraw/data/pageSetup";
 
 import type { PageSetup } from "@excalidraw/excalidraw/data/pageSetup";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import {
   getDefaultPageSetup,
   setDefaultPageSetup,
@@ -29,8 +31,8 @@ import { Segmented } from "./controls";
 /** Segmented rows drop under their text at narrow widths. */
 
 const MODE_OPTIONS = [
-  { label: "Normal canvas", val: "normal" },
-  { label: "Pages", val: "page" },
+  { label: courseText("Normal canvas"), val: "normal" },
+  { label: courseText("Pages"), val: "page" },
 ] as const;
 
 /** The app's default page setup; re-renders when any preference changes. */

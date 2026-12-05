@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { courseText } from "../localization/courseLanguage";
+
 import { duplicateName, getBaseName } from "../vault/treeStore";
 
 import { userError } from "./userError";
@@ -83,7 +85,7 @@ export const RecoveryDialog = ({
         onClose={onClose}
         footer={
           <button type="button" className="vault-btn" onClick={onClose}>
-            Close
+            {courseText("Close")}
           </button>
         }
       >

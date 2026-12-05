@@ -9,6 +9,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { getPluginCosts } from "../../../plugins/host/cost";
 import {
   clearHostDisabled,
@@ -99,7 +101,7 @@ export const SafeModeBanner = ({
       className="vault-btn vault-btn--sm"
       onClick={onRestart}
     >
-      Restart normally
+      {courseText("Restart normally")}
     </button>
   </div>
 );
@@ -324,28 +326,28 @@ export const PluginsPage = () => {
           className="vault-btn vault-btn--sm"
           onClick={() => setBrowse({ force: false })}
         >
-          Browse community plugins…
+          {courseText("Browse community plugins…")}
         </button>
         <button
           type="button"
           className="vault-btn vault-btn--sm"
           onClick={() => void installPluginFromFolder()}
         >
-          Install from folder…
+          {courseText("Install from folder…")}
         </button>
         <button
           type="button"
           className="vault-btn vault-btn--sm"
           onClick={() => void reloadPluginList()}
         >
-          Reload list
+          {courseText("Reload list")}
         </button>
         <button
           type="button"
           className="vault-btn vault-btn--sm"
           onClick={() => run("Could not restart", () => restartInSafeMode())}
         >
-          Restart in safe mode
+          {courseText("Restart in safe mode")}
         </button>
       </div>
 
@@ -355,7 +357,10 @@ export const PluginsPage = () => {
           use Install from folder…
         </p>
       ) : (
-        <ul className="vault-plugins__list" aria-label="Installed plugins">
+        <ul
+          className="vault-plugins__list"
+          aria-label={courseText("Installed plugins")}
+        >
           {state.plugins.map((info) => (
             <PluginRow
               key={info.id}
@@ -398,11 +403,11 @@ export const PluginsPage = () => {
 
       {orphanData.length > 0 && (
         <section
-          aria-label="Saved data of removed plugins"
+          aria-label={courseText("Saved data of removed plugins")}
           className="vault-plugins__errors"
         >
           <h3 className="vault-settings-heading">
-            Saved data of removed plugins
+            {courseText("Saved data of removed plugins")}
           </h3>
           <ul>
             {orphanData.map(([id, bytes]) => (
@@ -421,7 +426,7 @@ export const PluginsPage = () => {
                     })
                   }
                 >
-                  Delete data
+                  {courseText("Delete data")}
                 </button>
               </li>
             ))}
@@ -430,8 +435,13 @@ export const PluginsPage = () => {
       )}
 
       {state.errors.length > 0 && (
-        <section aria-label="Broken plugins" className="vault-plugins__errors">
-          <h3 className="vault-settings-heading">Could not be read</h3>
+        <section
+          aria-label={courseText("Broken plugins")}
+          className="vault-plugins__errors"
+        >
+          <h3 className="vault-settings-heading">
+            {courseText("Could not be read")}
+          </h3>
           <ul>
             {state.errors.map((e) => (
               <li key={e.dir}>

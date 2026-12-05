@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { userError } from "../../userError";
 
 import { getSnippetSource } from "../../../snippets/store";
@@ -32,9 +34,9 @@ import type { CSSProperties } from "react";
 import type { VaultTheme } from "../../../vault/preferences";
 
 const MODES: readonly { key: VaultTheme; label: string }[] = [
-  { key: "system", label: "System" },
-  { key: "light", label: "Light" },
-  { key: "dark", label: "Dark" },
+  { key: "system", label: courseText("System") },
+  { key: "light", label: courseText("Light") },
+  { key: "dark", label: courseText("Dark") },
 ];
 
 const CANVAS_BG_COLORS = [
@@ -83,7 +85,10 @@ const ColourThemeSetting = () => {
         </div>
       )}
       {userThemeProblems.length > 0 && (
-        <ul className="vault-theme-problems" aria-label="Theme file problems">
+        <ul
+          className="vault-theme-problems"
+          aria-label={courseText("Theme file problems")}
+        >
           {userThemeProblems.map((p) => (
             <li
               key={`${p.path}:${p.message}`}
@@ -164,7 +169,7 @@ const AccentSetting = () => {
     "accentColor",
     accentColor && resolved.adjusted ? (
       <div className="vault-setting-note" role="status">
-        Adjusted for contrast: {resolved.primary}
+        {courseText("Adjusted for contrast:")} {resolved.primary}
       </div>
     ) : undefined,
   );
@@ -184,7 +189,11 @@ const AccentSetting = () => {
   };
   return (
     <SettingRow id="accent-colour" testId="settings-accent" {...scoped}>
-      <div className="vault-accent" role="group" aria-label="Accent">
+      <div
+        className="vault-accent"
+        role="group"
+        aria-label={courseText("Accent")}
+      >
         {swatches.map((sw) => (
           <button
             key={sw.name}
@@ -203,13 +212,13 @@ const AccentSetting = () => {
           className={`vault-accent__sw vault-accent__custom ${
             custom ? "vault-accent__sw--on vault-accent__custom--set" : ""
           }`}
-          title="Custom accent colour"
+          title={courseText("Custom accent colour")}
           style={custom ? ({ "--sw": custom } as CSSProperties) : undefined}
         >
           +
           <input
             type="color"
-            aria-label="Accent colour picker"
+            aria-label={courseText("Accent colour picker")}
             value={resolved.primary}
             onChange={(e) => setAccentColor(e.target.value)}
           />
@@ -217,8 +226,8 @@ const AccentSetting = () => {
         <input
           type="text"
           className="vault-input vault-input--compact"
-          aria-label="Accent colour hex"
-          placeholder="Default"
+          aria-label={courseText("Accent colour hex")}
+          placeholder={courseText("Theme")}
           spellCheck={false}
           value={shown}
           aria-invalid={
@@ -268,7 +277,7 @@ const ThemesFolderSetting = () => {
         onClick={() => void open()}
       >
         <IconFolder />
-        <span>Open themes folder</span>
+        <span>{courseText("Open themes folder")}</span>
       </button>
     </SettingRow>
   );
@@ -295,7 +304,7 @@ const InstallThemeSetting = () => {
           className="vault-btn vault-btn--sm"
           onClick={() => openInstallDialog({ mode: "browse" })}
         >
-          Install more themes…
+          {courseText("Install more themes…")}
         </button>
         <button
           type="button"
@@ -308,21 +317,21 @@ const InstallThemeSetting = () => {
             )
           }
         >
-          {removed ? `Install ${removed}` : "Install from link…"}
+          {removed ? `Install ${removed}` : courseText("Install from link…")}
         </button>
         <button
           type="button"
           className="vault-btn vault-btn--sm"
           onClick={() => openInstallDialog({ mode: "update" })}
         >
-          Update
+          {courseText("Update")}
         </button>
         <button
           type="button"
           className="vault-btn vault-btn--sm"
           onClick={() => openInstallDialog({ mode: "uninstall" })}
         >
-          Remove…
+          {courseText("Remove…")}
         </button>
       </div>
     </SettingRow>
@@ -334,7 +343,7 @@ const ThemeMaxSizeSetting = () => {
   return (
     <SettingRow id="theme-max-size">
       <Stepper
-        label="Largest theme file"
+        label={courseText("Largest theme file")}
         unit="KiB"
         min={8}
         max={256}

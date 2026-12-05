@@ -698,6 +698,13 @@ export const restoreElement = (
         x: x ?? 0,
         y: y ?? 0,
         elbowed: (element as ExcalidrawArrowElement).elbowed,
+        ...(!isElbowArrow(element) &&
+        (element as ExcalidrawArrowElement).freehand === true
+          ? {
+              freehand: true as const,
+              roundness: { type: ROUNDNESS.PROPORTIONAL_RADIUS },
+            }
+          : {}),
         ...getSizeFromPoints(points),
       };
 

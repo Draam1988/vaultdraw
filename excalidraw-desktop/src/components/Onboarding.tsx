@@ -1,5 +1,7 @@
 import { Fragment } from "react";
 
+import { courseText } from "../localization/courseLanguage";
+
 import { WELCOME_LINKS } from "../help/aboutLinks";
 import { HELP_LINK_HANDLERS } from "../help/helpCommands";
 import { isTauriAvailable } from "../vault/DesktopVaultRepository";
@@ -51,8 +53,9 @@ export const Onboarding = ({
           vault<span className="vault-onboarding__title-accent">draw</span>
         </h1>
         <p className="vault-onboarding__desc">
-          A vault is just a folder: your drawings are plain files on your disk,
-          readable without Vaultdraw.
+          {courseText(
+            "A vault is just a folder: your drawings are plain files on your disk, readable without Vaultdraw.",
+          )}
         </p>
 
         {!tauriActive && (
@@ -61,7 +64,7 @@ export const Onboarding = ({
               <IconAlert />
             </span>
             <div>
-              <strong>Browser preview</strong>
+              <strong>{courseText("Browser preview")}</strong>
               <div className="vault-onboarding__alert-note">
                 Tauri desktop backend is not active in this browser tab. Native
                 filesystem folders, atomic saving, and background watching
@@ -81,46 +84,48 @@ export const Onboarding = ({
           <button
             type="button"
             className="vault-onboarding__option"
-            aria-label="Create new vault"
+            aria-label={courseText("Create new vault")}
             aria-describedby="vault-onboarding-create"
             onClick={() => void onCreateVault()}
             disabled={loading}
           >
             <IconPlus width={18} height={18} />
             <span className="vault-onboarding__option-title">
-              Create new vault
+              {courseText("Create new vault")}
             </span>
             <span
               id="vault-onboarding-create"
               className="vault-onboarding__option-desc"
             >
-              Start with a new, empty folder.
+              {courseText("Start with a new, empty folder.")}
             </span>
           </button>
           <button
             type="button"
             className="vault-onboarding__option"
-            aria-label="Open vault folder"
+            aria-label={courseText("Open vault folder")}
             aria-describedby="vault-onboarding-open"
             onClick={() => void onOpenVault()}
             disabled={loading}
           >
             <IconFolder width={18} height={18} />
             <span className="vault-onboarding__option-title">
-              Open vault folder
+              {courseText("Open vault folder")}
             </span>
             <span
               id="vault-onboarding-open"
               className="vault-onboarding__option-desc"
             >
-              Use a folder of drawings you already have.
+              {courseText("Use a folder of drawings you already have.")}
             </span>
           </button>
         </div>
 
         {recentVaults.length > 0 && (
           <div className="vault-onboarding__recent">
-            <div className="vault-onboarding__recent-title">Recent vaults</div>
+            <div className="vault-onboarding__recent-title">
+              {courseText("Recent vaults")}
+            </div>
             <div className="vault-onboarding__recent-list">
               {recentVaults.map((vaultPath) => (
                 <div
@@ -146,7 +151,7 @@ export const Onboarding = ({
                     </span>
                     {vaultPath === lastVaultPath && (
                       <span className="vault-onboarding__last">
-                        Last opened
+                        {courseText("Last opened")}
                       </span>
                     )}
                   </div>
@@ -157,7 +162,7 @@ export const Onboarding = ({
                       e.stopPropagation();
                       onRemoveRecent(vaultPath);
                     }}
-                    title="Remove from recent list"
+                    title={courseText("Remove from recent list")}
                     aria-label={`Remove ${vaultPath} from recent list`}
                   >
                     <IconClose />
@@ -168,7 +173,10 @@ export const Onboarding = ({
           </div>
         )}
 
-        <nav className="vault-onboarding__links" aria-label="Help links">
+        <nav
+          className="vault-onboarding__links"
+          aria-label={courseText("Help links")}
+        >
           {WELCOME_LINKS.map(({ command, label }, i) => (
             <Fragment key={command}>
               {i > 0 && <span aria-hidden="true">&middot;</span>}

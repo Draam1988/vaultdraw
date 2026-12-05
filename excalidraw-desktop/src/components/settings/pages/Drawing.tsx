@@ -1,3 +1,4 @@
+import { courseText } from "../../../localization/courseLanguage";
 import { SettingRow } from "../SettingRow";
 import { useSettings, type SettingControls } from "../SettingsContext";
 
@@ -6,12 +7,12 @@ import { useCanvasTheme } from "./useCanvasTheme";
 
 // Excalidraw's real FONT_FAMILY ids (packages/common/src/constants.ts).
 export const FONT_OPTIONS = [
-  { id: 5, label: "Excalifont (Hand-drawn)" },
-  { id: 6, label: "Nunito (Clean / Normal)" },
-  { id: 8, label: "Comic Shanns (Code / Monospace)" },
-  { id: 1, label: "Virgil (Classic hand-drawn)" },
-  { id: 2, label: "Helvetica (Classic normal)" },
-  { id: 3, label: "Cascadia (Classic code)" },
+  { id: 5, label: courseText("Excalifont (Hand-drawn)") },
+  { id: 6, label: courseText("Nunito (Clean / Normal)") },
+  { id: 8, label: courseText("Comic Shanns (Code / Monospace)") },
+  { id: 1, label: courseText("Virgil (Classic hand-drawn)") },
+  { id: 2, label: courseText("Helvetica (Classic normal)") },
+  { id: 3, label: courseText("Cascadia (Classic code)") },
 ] as const;
 
 export const STROKE_COLORS = [
@@ -37,28 +38,28 @@ export const BG_COLORS = [
 ];
 
 const FONT_SIZES = [
-  { label: "16 (Small)", val: 16 },
-  { label: "20 (Medium)", val: 20 },
-  { label: "28 (Large)", val: 28 },
-  { label: "36 (Extra Large)", val: 36 },
+  { label: courseText("16 (Small)"), val: 16 },
+  { label: courseText("20 (Medium)"), val: 20 },
+  { label: courseText("28 (Large)"), val: 28 },
+  { label: courseText("36 (Extra Large)"), val: 36 },
 ] as const;
 
 const FILL_STYLES = [
-  { label: "Solid", val: "solid" },
-  { label: "Hachure", val: "hachure" },
-  { label: "Cross-hatch", val: "cross-hatch" },
+  { label: courseText("Solid"), val: "solid" },
+  { label: courseText("Hachure"), val: "hachure" },
+  { label: courseText("Cross-hatch"), val: "cross-hatch" },
 ] as const;
 
 const STROKE_WIDTHS = [
-  { label: "Thin (1px)", val: 1 },
-  { label: "Medium (2px)", val: 2 },
-  { label: "Bold (4px)", val: 4 },
+  { label: courseText("Thin (1px)"), val: 1 },
+  { label: courseText("Medium (2px)"), val: 2 },
+  { label: courseText("Bold (4px)"), val: 4 },
 ] as const;
 
 const ROUGHNESS = [
-  { label: "0: Architect (Clean)", val: 0 },
-  { label: "1: Artist (Natural)", val: 1 },
-  { label: "2: Cartoonist (Rough)", val: 2 },
+  { label: courseText("0: Architect (Clean)"), val: 0 },
+  { label: courseText("1: Artist (Natural)"), val: 1 },
+  { label: courseText("2: Cartoonist (Rough)"), val: 2 },
 ] as const;
 
 const FontFamilySetting = () => {
@@ -67,7 +68,7 @@ const FontFamilySetting = () => {
     <SettingRow id="font-family">
       <select
         className="vault-input vault-input--font"
-        aria-label="Default font family"
+        aria-label={courseText("Default font family")}
         value={defaults.defaultFontFamily}
         onChange={(e) =>
           updateDefaults({ defaultFontFamily: Number(e.target.value) })

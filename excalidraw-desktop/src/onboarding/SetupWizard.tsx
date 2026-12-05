@@ -1,9 +1,11 @@
+import { useEffect, useRef, useState } from "react";
+
+import { courseText } from "../localization/courseLanguage";
 /**
  * The first-run setup (a lazy chunk): one question per screen, every screen
  * skippable, every answer written to config.toml as it is given. The screens
  * are listed in steps.ts.
  */
-import { useEffect, useRef, useState } from "react";
 
 import { isCustomChrome } from "../vault/windowChrome";
 import { updatePreferences } from "../vault/preferences";
@@ -134,7 +136,7 @@ export default function SetupWizard(props: SetupWizardProps) {
       className="vault-setup"
       role="dialog"
       aria-modal="true"
-      aria-label="Setup"
+      aria-label={courseText("Setup")}
       data-testid="setup"
       data-step={step.id}
       ref={rootRef}
@@ -168,12 +170,13 @@ export default function SetupWizard(props: SetupWizardProps) {
             </>
           )}
           <h1 className="vault-setup__title" tabIndex={-1} ref={headingRef}>
-            {confirmSkip ? "Skip the setup?" : step.title(env)}
+            {confirmSkip ? courseText("Skip the setup?") : step.title(env)}
           </h1>
           {confirmSkip ? (
             <p className="vault-setup__sub">
-              Everything stays as it is now. Run setup again from the command
-              palette any time.
+              {courseText(
+                "Everything stays as it is now. Run setup again from the command palette any time.",
+              )}
             </p>
           ) : (
             step.subtitle && (
@@ -194,14 +197,14 @@ export default function SetupWizard(props: SetupWizardProps) {
                 className="vault-setup__ghost"
                 onClick={() => setConfirmSkip(false)}
               >
-                <kbd className="vault-kbd">Esc</kbd> Keep going
+                <kbd className="vault-kbd">Esc</kbd> {courseText("Keep going")}
               </button>
               <button
                 type="button"
                 className="vault-setup__primary"
                 onClick={skip}
               >
-                Skip setup
+                {courseText("Skip setup")}
               </button>
             </>
           ) : (
@@ -213,7 +216,7 @@ export default function SetupWizard(props: SetupWizardProps) {
                     className="vault-setup__ghost"
                     onClick={back}
                   >
-                    <kbd className="vault-kbd">Esc</kbd> Back
+                    <kbd className="vault-kbd">Esc</kbd> {courseText("Back")}
                   </button>
                 )}
                 {!last && (
@@ -222,7 +225,7 @@ export default function SetupWizard(props: SetupWizardProps) {
                     className="vault-setup__ghost"
                     onClick={skip}
                   >
-                    Skip setup
+                    {courseText("Skip setup")}
                   </button>
                 )}
               </span>
@@ -232,7 +235,7 @@ export default function SetupWizard(props: SetupWizardProps) {
                 onClick={next}
                 disabled={props.loading}
               >
-                {step.nextLabel?.(env) ?? "Next"}
+                {step.nextLabel?.(env) ?? courseText("Next")}
                 <kbd className="vault-kbd">Enter</kbd>
               </button>
             </>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import { useCommandShortcutLookup } from "../../commands/useCommandShortcut";
 import { withShortcuts } from "../../commands/shortcutText";
 import { IconRefresh } from "../Icons";
@@ -160,7 +162,7 @@ export const SettingRow = ({
                   className="vault-btn vault-btn--ghost vault-btn--icon vault-setting-reset"
                   onClick={onReset}
                   aria-label={`Reset ${schema.label}`}
-                  title="Restore default"
+                  title={courseText("Restore default")}
                 >
                   <IconRefresh width="14" height="14" />
                 </button>

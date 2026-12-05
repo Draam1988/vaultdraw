@@ -11,6 +11,8 @@ import {
   type PointerEvent,
 } from "react";
 
+import { courseText } from "../localization/courseLanguage";
+
 import { useExtensions } from "../extensionSwitches/useExtensions";
 import {
   commandHandlersVersion,
@@ -53,8 +55,8 @@ const ActivityButton = ({
       className="vault-ibtn vault-activity-bar__btn"
       data-testid={`activity-bar-${entry.id}`}
       data-entry={entry.id}
-      title={state.title}
-      aria-label={entry.label}
+      title={courseText(state.title)}
+      aria-label={courseText(entry.label)}
       aria-pressed={entry.active ? pressed : undefined}
       aria-disabled={state.disabled || undefined}
       tabIndex={tabbable ? 0 : -1}
@@ -227,7 +229,7 @@ export const ActivityBar = memo(
         data-testid="activity-bar"
         role="toolbar"
         aria-orientation="vertical"
-        aria-label="Activity bar"
+        aria-label={courseText("Activity bar")}
         onPointerDown={onPointerDown}
         onClick={onClick}
         onFocus={onFocus}

@@ -1,5 +1,9 @@
 /** Palette provider: every command in the registry that can run right now. */
 import { allCommands } from "../../commands/commands";
+import {
+  courseCommandTitle,
+  courseText,
+} from "../../localization/courseLanguage";
 import { commandShortcutLabel } from "../shortcuts";
 
 import type { CommandRunner } from "../../commands/useCommands";
@@ -31,10 +35,12 @@ export function createCommandsProvider({
         ) {
           continue;
         }
+        const title = courseCommandTitle(command.title);
         items.push({
           key: `command:${command.id}`,
-          title: command.title,
-          group: command.category,
+          title,
+          keywords: title === command.title ? undefined : [command.title],
+          group: courseText(command.category),
           shortcut: commandShortcutLabel(command.id, live, runner.platform),
           ...(checked?.(command.id) ? { checked: true } : {}),
           run: () => {

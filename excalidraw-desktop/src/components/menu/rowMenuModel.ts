@@ -1,3 +1,4 @@
+import { courseText } from "../../localization/courseLanguage";
 /**
  * The file tree's right-click menu, grouped like Obsidian's:
  * create / organise / copy path / reveal / plugin items / rename and trash.
@@ -64,7 +65,13 @@ export function buildRowMenu({
     label: string,
     run: () => void,
     extra: Partial<Extract<MenuNode, { kind: "item" }>> = {},
-  ): MenuNode => ({ kind: "item", id, label, run, ...extra });
+  ): MenuNode => ({
+    kind: "item",
+    id,
+    label: courseText(label),
+    run,
+    ...extra,
+  });
 
   const create: MenuNode[] =
     isFolder && !readOnly
@@ -97,7 +104,11 @@ export function buildRowMenu({
           { id: "exportPng", label: "Export as PNG…", format: "png" as const },
           { id: "exportSvg", label: "Export as SVG…", format: "svg" as const },
           { id: "exportPdf", label: "Export as PDF…", format: "pdf" as const },
-          { id: "saveCopy", label: "Save a copy…", format: "copy" as const },
+          {
+            id: "saveCopy",
+            label: courseText("Save a copy…"),
+            format: "copy" as const,
+          },
         ].map((e) =>
           item(e.id, e.label, () => a.exportAs?.(entry, e.format), {
             commandId: `list.${e.id}`,
@@ -189,7 +200,7 @@ export function buildRowMenu({
           {
             kind: "submenu" as const,
             id: "export",
-            label: "Export",
+            label: courseText("Export"),
             items: exportItems,
           },
         ]
@@ -199,7 +210,7 @@ export function buildRowMenu({
   const copy: MenuNode = {
     kind: "submenu",
     id: "copyPath",
-    label: "Copy path",
+    label: courseText("Copy path"),
     items: [
       item(
         "copyRelative",
@@ -283,7 +294,7 @@ export function buildSelectionMenu(input: {
     text: string,
     run: () => void,
     extra: Partial<Extract<MenuNode, { kind: "item" }>> = {},
-  ): MenuNode => ({ kind: "item", id, label: text, run, ...extra });
+  ): MenuNode => ({ kind: "item", id, label: courseText(text), run, ...extra });
   // Folders export every drawing inside them; notes have no image.
   const exportable = entries.some(
     (e) => e.kind === "drawing" || e.kind === "folder",
@@ -294,7 +305,7 @@ export function buildSelectionMenu(input: {
           {
             kind: "submenu",
             id: "export",
-            label: "Export",
+            label: courseText("Export"),
             items: [
               item(
                 "exportPng",

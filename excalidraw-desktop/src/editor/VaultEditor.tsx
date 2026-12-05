@@ -37,6 +37,8 @@ import type {
 import type { ExcalidrawImageElement } from "@excalidraw/element/types";
 import type { HostContextMenuItem } from "@excalidraw/excalidraw/components/ContextMenu";
 
+import { courseText, isRussianCourse } from "../localization/courseLanguage";
+
 import { drawingStem } from "../vault/fileKind";
 
 import { planImport, skippedMessage } from "../canvasImport/importFiles";
@@ -103,6 +105,11 @@ import { markOpen } from "../perf/openMarks";
 
 import "../theme/excalidrawChrome.css";
 
+import { PresentationTools } from "./presentation/PresentationTools";
+import { QuickNavigation } from "./quickNavigation/QuickNavigation";
+import { VoiceNotes } from "./voiceNotes/VoiceNotes";
+import { isAudioFile, voiceNotesAvailable } from "./voiceNotes/voiceNoteModel";
+
 import { useLinkIndicator } from "./links/useLinkIndicator";
 
 import "./compositing.css";
@@ -146,6 +153,8 @@ type Props = {
   onChange: (json: string) => void;
   onExport?: (name: string, bytes: Uint8Array) => Promise<boolean>;
   readOnly?: boolean;
+  presenting?: boolean;
+  canAddPresentationSticker?: boolean;
   /** The drawing cannot be written (vault/file read-only); unlike `readOnly` it ignores transient UI cover. */
   documentReadOnly?: boolean;
   disabled?: boolean;
@@ -183,6 +192,12 @@ type Snapshot = Parameters<
 >;
 const IDLE_SERIALIZE_MS = 600;
 const MAX_SERIALIZE_MS = 2500;
+const PRESENTATION_INTERACTION = {
+  enabled: { navigation: true, tools: { laser: true } },
+};
+const PRESENTATION_INTERACTION_WITH_STICKY_NOTE = {
+  enabled: { navigation: true, tools: { laser: true, stickynote: true } },
+};
 
 /**
  * One editor instance serves every document of a vault: a new `documentId`
@@ -198,6 +213,8 @@ const VaultEditorComponent = ({
   onChange,
   onExport,
   readOnly = false,
+  presenting = false,
+  canAddPresentationSticker = false,
   documentReadOnly,
   disabled = false,
   theme,
@@ -220,6 +237,19 @@ const VaultEditorComponent = ({
     setHostEl(el);
   }, []);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
+  const wasPresenting = useRef(false);
+  useEffect(() => {
+    const api = apiRef.current;
+    const tool = api?.getAppState().activeTool.type;
+    if (
+      !presenting &&
+      wasPresenting.current &&
+      (tool === "laser" || tool === "stickynote")
+    ) {
+      api?.setActiveTool({ type: "selection" });
+    }
+    wasPresenting.current = presenting;
+  }, [presenting]);
   const callbackRef = useRef(onChange);
   const exportRef = useRef(onExport);
   const nameRef = useRef(name);
@@ -453,8 +483,15 @@ const VaultEditorComponent = ({
     [],
   );
 
+  const voiceEnabled = voiceNotesAvailable(hostEl?.ownerDocument.defaultView);
   const guardSceneDrop = useCallback(
     (event: DragEvent<HTMLDivElement>) => {
+      if (
+        voiceEnabled &&
+        Array.from(event.dataTransfer.files).some(isAudioFile)
+      ) {
+        return;
+      }
       // Shift keeps Excalidraw's own handling (insert scene content).
       if (!event.shiftKey && hasImporters() && dropPluginFiles(event)) {
         return;
@@ -480,7 +517,7 @@ const VaultEditorComponent = ({
         setEditorError(null);
       }
     },
-    [dropPluginFiles],
+    [dropPluginFiles, voiceEnabled],
   );
   callbackRef.current = onChange;
   exportRef.current = onExport;
@@ -1018,7 +1055,7 @@ const VaultEditorComponent = ({
         {hasLibrary && (
           <DefaultSidebar.Trigger
             icon={<IconLibrary />}
-            title="Library"
+            title={courseText("Library")}
             tab={DEFAULT_SIDEBAR.defaultTab}
           />
         )}
@@ -1032,7 +1069,7 @@ const VaultEditorComponent = ({
             onSelect={() => void saveCopy()}
             disabled={exporting || !canExport}
           >
-            Save a copy…
+            {courseText("Save a copy…")}
           </CommandMenuItem>
           {hasPdfImport && (
             <CommandMenuItem
@@ -1043,7 +1080,7 @@ const VaultEditorComponent = ({
               }
               disabled={readOnly || disabled}
             >
-              Import PDF…
+              {courseText("Import PDF…")}
             </CommandMenuItem>
           )}
           {hasObsidianImport && (
@@ -1054,7 +1091,7 @@ const VaultEditorComponent = ({
                 void getAppCommandRunner()?.(OBSIDIAN_IMPORT_COMMAND_ID)
               }
             >
-              Import Obsidian vault…
+              {courseText("Import Obsidian vault…")}
             </CommandMenuItem>
           )}
           <MainMenu.DefaultItems.SearchMenu />
@@ -1067,7 +1104,7 @@ const VaultEditorComponent = ({
               icon={<IconGraph strokeWidth="1.25" />}
               onSelect={() => openGraphRef.current?.()}
             >
-              Graph view
+              {courseText("Graph view")}
             </CommandMenuItem>
           )}
           {canToggleHistory && (
@@ -1076,7 +1113,7 @@ const VaultEditorComponent = ({
               icon={<IconHistory strokeWidth="1.25" />}
               onSelect={() => toggleHistoryRef.current?.()}
             >
-              History
+              {courseText("History")}
             </CommandMenuItem>
           )}
           {canOpenSettings && (
@@ -1085,7 +1122,7 @@ const VaultEditorComponent = ({
               icon={settingsIcon}
               onSelect={() => openSettingsRef.current?.()}
             >
-              Vault settings
+              {courseText("Vault settings")}
             </CommandMenuItem>
           )}
           <CommandMenuItem
@@ -1093,7 +1130,7 @@ const VaultEditorComponent = ({
             icon={fullscreenIcon}
             onSelect={() => void getAppCommandRunner()?.("view.focusMode")}
           >
-            Focus mode
+            {courseText("Focus mode")}
           </CommandMenuItem>
           <MainMenu.DefaultItems.ToggleTheme allowSystemTheme={false} />
           <MainMenu.DefaultItems.ChangeCanvasBackground />
@@ -1140,6 +1177,11 @@ const VaultEditorComponent = ({
     ],
   );
 
+  const canPlaceStickyNote = canAddPresentationSticker && !loading && !swapping;
+  const presentationInteraction = canPlaceStickyNote
+    ? PRESENTATION_INTERACTION_WITH_STICKY_NOTE
+    : PRESENTATION_INTERACTION;
+
   return (
     <div
       ref={hostRef}
@@ -1156,6 +1198,7 @@ const VaultEditorComponent = ({
       {editorError && <div role="alert">{editorError}</div>}
       <Excalidraw
         key={mountKey}
+        langCode={isRussianCourse ? "ru-RU" : undefined}
         name={name}
         theme={theme}
         onThemeChange={onThemeChange}
@@ -1171,7 +1214,10 @@ const VaultEditorComponent = ({
         validateEmbeddable={false}
         imageOptions={imageOptions}
         viewModeEnabled={readOnly}
-        interaction={disabled ? false : undefined}
+        ui={presenting ? false : undefined}
+        interaction={
+          disabled ? false : presenting ? presentationInteraction : undefined
+        }
         onExportImage={handleExportImage}
         onLinkOpen={editorLinks.onLinkOpen}
         generateLinkForSelection={
@@ -1201,8 +1247,38 @@ const VaultEditorComponent = ({
           },
         }}
       >
-        {editorChildren}
+        {!presenting && editorChildren}
       </Excalidraw>
+      {presenting && !disabled && apiReady && apiRef.current && hostEl && (
+        <PresentationTools
+          key={`presentation-${documentId}`}
+          api={apiRef.current}
+          host={hostEl}
+          canAddSticker={canPlaceStickyNote}
+        />
+      )}
+      {!disabled && !loading && !swapping && apiReady && hostEl && apiRef.current && (
+        <QuickNavigation
+          key={`quick-navigation-${documentId}`}
+          api={apiRef.current}
+          host={hostEl}
+          presenting={presenting}
+          writable={!readOnly}
+        />
+      )}
+      {voiceEnabled &&
+        !disabled &&
+        apiReady &&
+        !swapping &&
+        hostEl &&
+        apiRef.current && (
+          <VoiceNotes
+            key={`voice-notes-${documentId}`}
+            api={apiRef.current}
+            host={hostEl}
+            writable={!readOnly && !loading}
+          />
+        )}
       {editorLinks.overlays}
       {!readOnly && !disabled && <PluginToolbar win={window} />}
       {pageMode.notice && <PageNotice {...pageMode.notice} />}

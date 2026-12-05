@@ -1,5 +1,7 @@
 import { MainMenu } from "@excalidraw/excalidraw";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import { paperCommandId } from "../../commands/editorCommands";
 import { useCommandShortcutLookup } from "../../commands/useCommandShortcut";
 
@@ -20,7 +22,7 @@ export const PaperMenuItem = ({ onOpenSettings }: Props) => {
   }
   return (
     <MainMenu.ItemCustom className="paper-menu">
-      <div className="paper-menu__label">Paper</div>
+      <div className="paper-menu__label">{courseText("Paper")}</div>
       <PaperStylePicker
         compact
         shortcuts={(id) => shortcut(paperCommandId(id))}

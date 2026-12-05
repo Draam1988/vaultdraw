@@ -4,7 +4,7 @@
  * No React, no editor instance.
  */
 import { STROKE_WIDTH, STROKE_WIDTH_KEYS } from "@excalidraw/common";
-import { isArrowElement } from "@excalidraw/element";
+import { getArrowType, isArrowElement } from "@excalidraw/element";
 
 import type { ExcalidrawElement } from "@excalidraw/element/types";
 import type {
@@ -92,14 +92,7 @@ const MAPPING: Record<ToolStyleKey, KeyMapping> = {
     field: "currentItemArrowType",
     toState: same,
     fromState: same,
-    fromElement: (el) =>
-      !isArrowElement(el)
-        ? undefined
-        : el.elbowed
-        ? "elbow"
-        : el.roundness
-        ? "round"
-        : "sharp",
+    fromElement: (el) => (isArrowElement(el) ? getArrowType(el) : undefined),
   },
   start_arrowhead: arrowhead("currentItemStartArrowhead", "startArrowhead"),
   end_arrowhead: arrowhead("currentItemEndArrowhead", "endArrowhead"),

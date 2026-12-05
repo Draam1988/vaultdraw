@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { SettingRow } from "../SettingRow";
 import { useSettings, type SettingControls } from "../SettingsContext";
 
@@ -17,9 +19,9 @@ import type {
 } from "../../../links/types";
 
 const NEW_LINK_FORMATS: readonly { val: NewLinkFormat; label: string }[] = [
-  { val: "shortest", label: "Shortest path when possible" },
-  { val: "relative", label: "Relative path from this drawing" },
-  { val: "absolute", label: "Absolute path in the vault" },
+  { val: "shortest", label: courseText("Shortest path when possible") },
+  { val: "relative", label: courseText("Relative path from this drawing") },
+  { val: "absolute", label: courseText("Absolute path in the vault") },
 ];
 
 const SHAPE_LINK_FORMATS: readonly { val: ShapeLinkFormat; label: string }[] = [
@@ -35,21 +37,21 @@ const OPEN_MODIFIERS: readonly { val: OpenModifier; label: string }[] = [
 ];
 
 const UPDATE_OPTIONS: readonly { val: string; label: string }[] = [
-  { val: "true", label: "Always" },
-  { val: "ask", label: "Ask each time" },
-  { val: "false", label: "Never" },
+  { val: "true", label: courseText("Always") },
+  { val: "ask", label: courseText("Ask each time") },
+  { val: "false", label: courseText("Never") },
 ];
 
 const HOVER_PREVIEWS: readonly { val: HoverPreview; label: string }[] = [
-  { val: "always", label: "Always" },
-  { val: "modifier", label: "While holding the open modifier" },
-  { val: "off", label: "Off" },
+  { val: "always", label: courseText("Always") },
+  { val: "modifier", label: courseText("While holding the open modifier") },
+  { val: "off", label: courseText("Off") },
 ];
 
 const CANVAS_INDICATORS: readonly { val: LinkIndicator; label: string }[] = [
-  { val: "underline", label: "Underline" },
-  { val: "icon", label: "Corner icon" },
-  { val: "both", label: "Underline and icon" },
+  { val: "underline", label: courseText("Underline") },
+  { val: "icon", label: courseText("Corner icon") },
+  { val: "both", label: courseText("Underline and icon") },
 ];
 
 const parseUpdate = (text: string): UpdateOnRename =>
@@ -234,13 +236,13 @@ const LinkColorSetting = () => {
           })
         }
       >
-        <option value="accent">Theme accent</option>
-        <option value="custom">Custom colour</option>
+        <option value="accent">{courseText("Theme accent")}</option>
+        <option value="custom">{courseText("Custom colour")}</option>
       </select>
       {custom && (
         <input
           type="color"
-          aria-label="Custom link colour"
+          aria-label={courseText("Custom link colour")}
           value={
             isLinkColor(links.linkColor)
               ? links.linkColor

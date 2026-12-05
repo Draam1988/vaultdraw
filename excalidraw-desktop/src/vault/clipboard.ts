@@ -7,7 +7,7 @@
 
 import { isTauriAvailable, loadTauriInvoke } from "./DesktopVaultRepository";
 
-export type ClipboardKind = "png" | "svg";
+export type ClipboardKind = "png" | "svg" | "text";
 
 const hasCode = (error: unknown, code: string) =>
   !!error &&
@@ -19,7 +19,7 @@ export const copyWithWebClipboard = async (
   bytes: Uint8Array,
   nav: Navigator = navigator,
 ): Promise<void> => {
-  if (kind === "svg") {
+  if (kind === "svg" || kind === "text") {
     await nav.clipboard.writeText(new TextDecoder().decode(bytes));
     return;
   }

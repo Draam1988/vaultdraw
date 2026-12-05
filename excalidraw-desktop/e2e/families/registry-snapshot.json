@@ -4705,6 +4705,34 @@
    "palette": true
   },
   {
+   "id": "view.presentLecture",
+   "title": "Present lecture",
+   "category": "View",
+   "keys": [],
+   "when": [
+    "drawingOpen",
+    "!modalOpen"
+   ],
+   "palette": true
+  },
+  {
+   "id": "view.exitLecture",
+   "title": "Exit lecture presentation",
+   "category": "View",
+   "keys": [
+    "Escape"
+   ],
+   "when": [
+    "lecture.active",
+    "!modalOpen",
+    "!textEditing",
+    "!listFocus",
+    "!graphFocus",
+    "!galleryFocus"
+   ],
+   "palette": false
+  },
+  {
    "id": "layout.preset.focus",
    "title": "Layout: Focus mode",
    "category": "View",
@@ -4737,6 +4765,7 @@
    ],
    "when": [
     "focus.active",
+    "!lecture.active",
     "!modalOpen",
     "!textEditing",
     "!listFocus",

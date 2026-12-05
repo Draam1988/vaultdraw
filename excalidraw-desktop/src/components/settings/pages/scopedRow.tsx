@@ -1,3 +1,4 @@
+import { courseText } from "../../../localization/courseLanguage";
 import { SettingRow } from "../SettingRow";
 import { getSettingSchema } from "../schema";
 import { OVERRIDDEN_NOTE } from "../scopeHelp";
@@ -53,7 +54,11 @@ export const ScopeBadge = ({
       className="vault-scope-badge"
       data-overridden={overridden || undefined}
     >
-      <span>{overridden ? "Overridden" : "Inherited from global"}</span>
+      <span>
+        {overridden
+          ? courseText("Overridden")
+          : courseText("Inherited from global")}
+      </span>
       {overridden && (
         <button
           type="button"
@@ -61,7 +66,7 @@ export const ScopeBadge = ({
           aria-label={resetLabel}
           onClick={() => [field, ...alsoReset].forEach(resetToGlobal)}
         >
-          Reset to global
+          {courseText("Reset to global")}
         </button>
       )}
     </span>

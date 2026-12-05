@@ -12,6 +12,7 @@ import {
   sharpArrowIcon,
   roundArrowIcon,
   elbowArrowIcon,
+  freehandArrowIcon,
 } from "./icons";
 
 import "./CursorHint.scss";
@@ -38,12 +39,18 @@ export const cursorHintAtom = atom<{
   nonce: number;
 } | null>(null);
 
+const arrowTypeIcons: Record<
+  AppState["currentItemArrowType"],
+  React.ReactNode
+> = {
+  [ARROW_TYPE.sharp]: sharpArrowIcon,
+  [ARROW_TYPE.round]: roundArrowIcon,
+  [ARROW_TYPE.elbow]: elbowArrowIcon,
+  [ARROW_TYPE.freehand]: freehandArrowIcon,
+};
+
 const getArrowTypeIcon = (arrowType: AppState["currentItemArrowType"]) =>
-  arrowType === ARROW_TYPE.elbow
-    ? elbowArrowIcon
-    : arrowType === ARROW_TYPE.round
-    ? roundArrowIcon
-    : sharpArrowIcon;
+  arrowTypeIcons[arrowType] ?? sharpArrowIcon;
 
 /**
  * Owns the cursor-hint policy. App reports semantic interaction events

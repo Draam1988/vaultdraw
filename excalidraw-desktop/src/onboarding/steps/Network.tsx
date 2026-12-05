@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import {
   getPreferences,
   isOffline,
@@ -29,15 +31,19 @@ export const Network = ({ env }: StepProps) => {
     <>
       <ChoiceGroup<boolean>
         name="setup-offline"
-        label="Internet features"
+        label={courseText("Internet features")}
         value={offline}
         columns={2}
         options={[
-          { value: false, label: "Online", hint: "Features below just work." },
+          {
+            value: false,
+            label: courseText("Online"),
+            hint: courseText("Features below just work."),
+          },
           {
             value: true,
-            label: "Offline mode",
-            hint: "Nothing leaves this computer.",
+            label: courseText("Offline mode"),
+            hint: courseText("Nothing leaves this computer."),
           },
         ]}
         onChange={(next) => {
@@ -52,7 +58,9 @@ export const Network = ({ env }: StepProps) => {
         {NETWORK_FEATURES.map(([name, what]) => (
           <div key={name} data-off={offline || undefined}>
             <dt>{name}</dt>
-            <dd>{offline ? "Off while Offline mode is on." : what}</dd>
+            <dd>
+              {offline ? courseText("Off while Offline mode is on.") : what}
+            </dd>
           </div>
         ))}
       </dl>

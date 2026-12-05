@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../localization/courseLanguage";
+
 import { withDrawingExt } from "../vault/fileKind";
 import { duplicateName, getBaseName } from "../vault/treeStore";
 
@@ -110,7 +112,9 @@ export const ConflictDialog = ({
                 onClick={() => void handleSaveCopy()}
                 disabled={processing || !copyPath.trim()}
               >
-                {processing ? "Saving…" : "Save a copy and continue"}
+                {processing
+                  ? courseText("Saving…")
+                  : "Save a copy and continue"}
               </button>
               <button
                 type="button"
@@ -118,7 +122,7 @@ export const ConflictDialog = ({
                 onClick={() => setShowCopyInput(false)}
                 disabled={processing}
               >
-                Cancel
+                {courseText("Cancel")}
               </button>
             </div>
           </div>
@@ -156,7 +160,7 @@ export const ConflictDialog = ({
                 onClick={() => setConfirmReload(true)}
                 disabled={processing}
               >
-                Reload from disk
+                {courseText("Reload from disk")}
               </button>
             </div>
           </div>

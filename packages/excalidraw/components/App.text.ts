@@ -320,6 +320,7 @@ export class AppText {
         // selects anything — don't fight the finalize action's selection reset.
         const elementIdToSelect =
           viaKeyboard &&
+          this.app.isInteractionEnabled() &&
           !this.app.isToolLocked() &&
           this.app.state.activeTool.type !== "autoshape"
             ? element.containerId || (!isDeleted ? element.id : null)

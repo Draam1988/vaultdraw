@@ -1,3 +1,5 @@
+import { courseText } from "../localization/courseLanguage";
+
 /**
  * Text for Settings → Extensions, loaded with that page only (the always-loaded
  * registry keeps just ids and titles).
@@ -12,8 +14,9 @@ export interface ExtensionText {
 
 export const EXTENSION_TEXT: Record<ExtensionId, ExtensionText> = {
   search: {
-    description:
+    description: courseText(
       "Search inside drawings from the file tree and the palette. Off: file names only.",
+    ),
   },
   links: {
     description:
@@ -22,15 +25,19 @@ export const EXTENSION_TEXT: Record<ExtensionId, ExtensionText> = {
       "Renaming still updates links while “Update links on rename” is on (Links settings).",
   },
   tags: {
-    description:
+    description: courseText(
       "#tags in text: the tags pane, tag chips, tag search and rename.",
+    ),
   },
   graph: {
-    description: "Graph view of the drawings and the links between them.",
+    description: courseText(
+      "Graph view of the drawings and the links between them.",
+    ),
   },
   library: {
-    description:
+    description: courseText(
       "The library sidebar, saved per vault, and inserting library items from the palette.",
+    ),
   },
   history: {
     description:
@@ -39,23 +46,29 @@ export const EXTENSION_TEXT: Record<ExtensionId, ExtensionText> = {
       "Versions are still being saved while “File history” is on. Turn the panel back on to preview or restore them.",
   },
   templates: {
-    description: "New drawing from a template, and saving a drawing as one.",
+    description: courseText(
+      "New drawing from a template, and saving a drawing as one.",
+    ),
   },
   formula: {
-    description:
+    description: courseText(
       "Insert and edit LaTeX formulas as images, and render $…$ in notes.",
+    ),
     offNote:
       "Existing formulas stay as images, they just can't be edited; notes show the TeX source.",
   },
   mermaid: {
-    description: "Turn Mermaid diagram code into Excalidraw shapes.",
+    description: courseText(
+      "Turn Mermaid diagram code into Excalidraw shapes.",
+    ),
   },
   "pdf-import": {
-    description: "Import PDF pages into a drawing as images.",
+    description: courseText("Import PDF pages into a drawing as images."),
   },
   notes: {
-    description:
+    description: courseText(
       "Open Markdown notes (.md) in a tab: a reading view with [[links]], callouts and formulas, and a CodeMirror editor.",
+    ),
     offNote:
       "Notes in the vault stay as files; a .md opens in your default app.",
   },

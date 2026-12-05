@@ -97,9 +97,12 @@ const getHints = ({
       });
     }
     if (activeTool.type === "arrow") {
-      return t("hints.arrowTool", {
-        shortcut: getTaggedShortcutKey("A"),
-      });
+      return t(
+        appState.currentItemArrowType === "freehand"
+          ? "hints.freehandArrowTool"
+          : "hints.arrowTool",
+        { shortcut: getTaggedShortcutKey("A") },
+      );
     }
     return t("hints.linearElement");
   }

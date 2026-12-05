@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { DEFAULT_TEMPLATES_FOLDER } from "../../../templates/types";
 import {
   isVaultRelativeFolder,
@@ -21,7 +23,7 @@ const VaultFolderSetting = () => {
     <SettingRow id="vault-folder">
       <RevealPath
         path={vault?.path ?? "No vault currently open"}
-        label="Reveal vault folder"
+        label={courseText("Reveal vault folder")}
         onReveal={vault && onRevealVault ? () => onRevealVault("") : undefined}
       />
     </SettingRow>
@@ -33,7 +35,7 @@ const AutosaveSetting = () => {
   return (
     <SettingRow id="autosave">
       <Stepper
-        label="Autosave delay"
+        label={courseText("Autosave delay")}
         unit="ms"
         min={200}
         max={2000}
@@ -140,7 +142,7 @@ const TemplatesFolderSetting = () => (
       <FolderInput
         value={value}
         onCommit={onChange}
-        label="Templates folder"
+        label={courseText("Templates folder")}
         placeholder={DEFAULT_TEMPLATES_FOLDER}
         allowEmpty={false}
       />
@@ -154,7 +156,7 @@ const RecoveryStoreSetting = () => {
     <SettingRow id="recovery-store">
       <RevealPath
         path={`${vault?.path ?? ""}/${RECOVERY_SUBPATH}`}
-        label="Reveal recovery folder"
+        label={courseText("Reveal recovery folder")}
         onReveal={onRevealRecovery}
       />
     </SettingRow>
@@ -167,7 +169,7 @@ const SettingsFileSetting = () => {
     <SettingRow id="settings-file">
       <RevealPath
         path={settingsStatus.configPath ?? "config.toml"}
-        label="Reveal settings file"
+        label={courseText("Reveal settings file")}
         onReveal={() => void openConfigDir().catch(() => {})}
       />
     </SettingRow>

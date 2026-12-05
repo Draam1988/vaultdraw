@@ -9,6 +9,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { courseText } from "../localization/courseLanguage";
+
 import {
   entryDisplayName,
   entryWordInSentence,
@@ -1063,7 +1065,7 @@ export const VaultNavigator = ({
         collapsed ? "vault-navigator--collapsed" : ""
       } ${overlay ? "vault-navigator--overlay" : ""}`}
       style={collapsed ? undefined : { width, flexBasis: width }}
-      aria-label="Vault file navigator"
+      aria-label={courseText("Vault file navigator")}
       // Its dialogs render inside: keep them visible to assistive tech when
       // the palette opens one with the navigator collapsed.
       aria-hidden={
@@ -1082,7 +1084,7 @@ export const VaultNavigator = ({
           className="vault-navigator__resizer"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize navigator"
+          aria-label={courseText("Resize navigator")}
           onPointerDown={startResize}
           onDoubleClick={() => {
             setWidth(DEFAULT_WIDTH);
@@ -1105,8 +1107,8 @@ export const VaultNavigator = ({
                 setCreateName("");
                 setCreateError(null);
               }}
-              title="New drawing"
-              aria-label="New drawing"
+              title={courseText("New drawing")}
+              aria-label={courseText("New drawing")}
             >
               <IconNewDrawing />
             </button>
@@ -1119,8 +1121,8 @@ export const VaultNavigator = ({
                 setCreateName("");
                 setCreateError(null);
               }}
-              title="New folder"
-              aria-label="New folder"
+              title={courseText("New folder")}
+              aria-label={courseText("New folder")}
             >
               <IconFolderPlus />
             </button>
@@ -1132,9 +1134,11 @@ export const VaultNavigator = ({
             className="vault-btn vault-btn--ghost vault-btn--icon"
             onClick={onRefresh}
             title={
-              refreshKey ? `Refresh files (${refreshKey})` : "Refresh files"
+              refreshKey
+                ? `Refresh files (${refreshKey})`
+                : courseText("Refresh files")
             }
-            aria-label="Refresh files"
+            aria-label={courseText("Refresh files")}
           >
             <IconRefresh />
           </button>
@@ -1146,8 +1150,8 @@ export const VaultNavigator = ({
             const box = e.currentTarget.getBoundingClientRect();
             setSortMenu({ x: box.right, y: box.bottom + 4 });
           }}
-          title="Sort order"
-          aria-label="Sort order"
+          title={courseText("Sort order")}
+          aria-label={courseText("Sort order")}
           aria-haspopup="menu"
         >
           <IconSort />
@@ -1169,8 +1173,10 @@ export const VaultNavigator = ({
             ref={searchInputRef}
             type="text"
             className="vault-search__input"
-            placeholder="Search drawings and text…"
-            title="Search names and text. Start with tag:# to find a tag."
+            placeholder={courseText("Search drawings and text…")}
+            title={courseText(
+              "Search names and text. Start with tag:# to find a tag.",
+            )}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -1187,14 +1193,17 @@ export const VaultNavigator = ({
             }}
           />
           {isIndexing && (
-            <span className="vault-spinner" title="Indexing files…" />
+            <span
+              className="vault-spinner"
+              title={courseText("Indexing files…")}
+            />
           )}
           {searchQuery && (
             <button
               type="button"
               className="vault-search__clear"
               onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
+              aria-label={courseText("Clear search")}
             >
               <IconClose />
             </button>
@@ -1260,7 +1269,7 @@ export const VaultNavigator = ({
           <div className="vault-tree-body">
             {treeNodes.length === 0 ? (
               <div className="vault-tree-empty">
-                Vault is empty. Create your first drawing!
+                {courseText("Vault is empty. Create your first drawing!")}
               </div>
             ) : (
               <TreeRows
@@ -1287,7 +1296,7 @@ export const VaultNavigator = ({
             {/* Empty space below the rows: dropping here moves to the root. */}
             <div className="vault-tree-root-drop" aria-hidden="true">
               {drag && drag.targetFolder === "" && drag.allowed && (
-                <span>Move to vault root</span>
+                <span>{courseText("Move to vault root")}</span>
               )}
             </div>
           </div>
@@ -1303,7 +1312,7 @@ export const VaultNavigator = ({
           className="vault-navigator__vault"
           onClick={() => void onSwitchVault()}
           title={`${vault.path}\nClick to open another vault`}
-          aria-label="Close current vault and open another"
+          aria-label={courseText("Close current vault and open another")}
         >
           <span className="vault-navigator__vault-name">{vault.name}</span>
           <IconChevronsUpDown />
@@ -1313,8 +1322,8 @@ export const VaultNavigator = ({
             type="button"
             className="vault-btn vault-btn--ghost vault-btn--icon"
             onClick={onOpenSettings}
-            title="Settings"
-            aria-label="Settings"
+            title={courseText("Settings")}
+            aria-label={courseText("Settings")}
           >
             <IconSettings />
           </button>
@@ -1371,7 +1380,7 @@ export const VaultNavigator = ({
         <ContextMenu
           x={sortMenu.x}
           y={sortMenu.y}
-          label="Sort order"
+          label={courseText("Sort order")}
           ownerDocument={asideRef.current?.ownerDocument ?? ownerDocument}
           onClose={() => setSortMenu(null)}
         >
@@ -1462,20 +1471,20 @@ export const VaultNavigator = ({
                 className="vault-btn"
                 onClick={() => setCreateKind(null)}
               >
-                Cancel
+                {courseText("Cancel")}
               </button>
               <button
                 type="submit"
                 className="vault-btn vault-btn--primary"
                 disabled={!createName.trim()}
               >
-                Create
+                {courseText("Create")}
               </button>
             </>
           }
         >
           <div className="vault-field">
-            <label htmlFor="create-entry-name">Name</label>
+            <label htmlFor="create-entry-name">{courseText("Name")}</label>
             <input
               id="create-entry-name"
               type="text"
@@ -1773,7 +1782,9 @@ const TreeRow = memo(
                 e.stopPropagation();
                 onToggleFolder(entry.path);
               }}
-              aria-label={isExpanded ? "Collapse" : "Expand"}
+              aria-label={
+                isExpanded ? courseText("Collapse") : courseText("Expand")
+              }
             >
               {isExpanded ? <IconChevronDown /> : <IconChevronRight />}
             </span>
@@ -1799,9 +1810,9 @@ const TreeRow = memo(
               <button
                 type="button"
                 className="vault-tree-action-btn"
-                title="New drawing in this folder"
+                title={courseText("New drawing in this folder")}
                 onClick={() => onNewInside(entry.path, "drawing")}
-                aria-label="New drawing in folder"
+                aria-label={courseText("New drawing in folder")}
               >
                 <IconPlus />
               </button>
@@ -1809,8 +1820,8 @@ const TreeRow = memo(
             <button
               type="button"
               className="vault-tree-action-btn"
-              title="More actions"
-              aria-label="More actions"
+              title={courseText("More actions")}
+              aria-label={courseText("More actions")}
               aria-haspopup="menu"
               onClick={(e) => {
                 const box = e.currentTarget.getBoundingClientRect();

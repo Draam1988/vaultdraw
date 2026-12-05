@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import { trapTab, useFocusReturn } from "../Dialog";
 import { pushEscapeLayer } from "../escapeLayers";
 import { IconClose } from "../Icons";
@@ -295,13 +297,15 @@ export const SettingsModal = ({
           <SettingsProvider value={settings}>
             <div className="vault-settings-header">
               <h2 id="settings-title" className="vault-settings-title">
-                {searching ? "Search results" : getPage(activePage).label}
+                {searching
+                  ? courseText("Search results")
+                  : getPage(activePage).label}
               </h2>
               <button
                 type="button"
                 className="vault-btn vault-btn--ghost vault-btn--icon"
                 onClick={onClose}
-                aria-label="Close settings"
+                aria-label={courseText("Close settings")}
               >
                 <IconClose />
               </button>
@@ -309,20 +313,22 @@ export const SettingsModal = ({
 
             {inVaultScope && (
               <p className="vault-settings-scope-note">
-                Values set here apply to this vault only and override the global
-                value.
+                {courseText(
+                  "Values set here apply to this vault only and override the global value.",
+                )}
               </p>
             )}
 
             {searching ? (
               <div
                 className="vault-settings-body vault-settings-results"
-                aria-label="Settings search results"
+                aria-label={courseText("Settings search results")}
                 role="region"
               >
                 {results.length === 0 ? (
                   <p className="vault-settings-empty" role="status">
-                    No settings match &ldquo;{query.trim()}&rdquo;.
+                    {courseText("No settings match")} &ldquo;{query.trim()}
+                    &rdquo;.
                   </p>
                 ) : (
                   results.map((group) => (

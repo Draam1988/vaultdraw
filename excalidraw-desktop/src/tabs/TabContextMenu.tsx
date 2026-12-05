@@ -1,10 +1,11 @@
+import { useLayoutEffect, useRef } from "react";
+
+import { courseText } from "../localization/courseLanguage";
 /**
  * Tabs: the tab context menu (WAI-ARIA menu). Reuses the app's `vault-menu`
  * styles. Items whose callback is absent are hidden; per-drawing items are
  * hidden for home tabs.
  */
-
-import { useLayoutEffect, useRef } from "react";
 
 import {
   getMenuItems,
@@ -64,7 +65,7 @@ export const buildEntries = ({
     [
       !!h.onClose && {
         action: "close",
-        label: "Close",
+        label: courseText("Close"),
         run: () => h.onClose!(id),
       },
       !!h.onCloseOthers && {
@@ -86,19 +87,19 @@ export const buildEntries = ({
     [
       !!h.onTogglePin && {
         action: "pin",
-        label: tab.pinned ? "Unpin" : "Pin",
+        label: tab.pinned ? courseText("Unpin") : courseText("Pin"),
         run: () => h.onTogglePin!(id),
       },
       tab.path !== null &&
         !!h.onCopyPath && {
           action: "copyPath",
-          label: "Copy path",
+          label: courseText("Copy path"),
           run: () => h.onCopyPath!(id),
         },
       tab.path !== null &&
         !!h.onReveal && {
           action: "reveal",
-          label: "Reveal in navigator",
+          label: courseText("Reveal in navigator"),
           run: () => h.onReveal!(id),
         },
     ],

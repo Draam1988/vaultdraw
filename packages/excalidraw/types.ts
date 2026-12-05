@@ -478,7 +478,7 @@ export interface AppState {
   currentItemEndArrowhead: Arrowhead | null;
   currentHoveredFontFamily: FontFamilyValues | null;
   currentItemRoundness: StrokeRoundness;
-  currentItemArrowType: "sharp" | "round" | "elbow";
+  currentItemArrowType: "sharp" | "round" | "elbow" | "freehand";
   viewBackgroundColor: string;
   /** notebook paper behind the drawing; null = plain */
   viewBackgroundPattern: BackgroundPattern | null;
@@ -860,6 +860,8 @@ export type InteractionConfig = {
        * @default false
        */
       laser?: boolean;
+      /** Allows placing and typing in a new sticky note. */
+      stickynote?: boolean;
       /**
        * Custom tools (`activeTool.type === "custom"`) stay usable — the
        * editor keeps dispatching `onPointerDown` / `onPointerUp` for them.

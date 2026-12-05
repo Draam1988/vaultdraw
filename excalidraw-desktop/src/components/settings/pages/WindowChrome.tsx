@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import {
   getPreferences,
   subscribePreferences,
@@ -13,8 +15,8 @@ import { Segmented } from "./controls";
 import type { WindowDecorations } from "../../../vault/windowChrome";
 
 const OPTIONS: readonly { label: string; val: WindowDecorations }[] = [
-  { label: "Custom", val: "custom" },
-  { label: "Native", val: "native" },
+  { label: courseText("Custom"), val: "custom" },
+  { label: courseText("Native"), val: "native" },
 ];
 
 const DecorationsSetting = () => {
@@ -26,7 +28,7 @@ const DecorationsSetting = () => {
   return (
     <SettingRow id="window-decorations">
       <Segmented
-        label="Window title bar"
+        label={courseText("Window title bar")}
         options={OPTIONS}
         value={value}
         onChange={(next) => updatePreferences({ windowDecorations: next }, win)}

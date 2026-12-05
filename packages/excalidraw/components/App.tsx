@@ -4,6 +4,7 @@ import React, { useContext } from "react";
 import { flushSync, unstable_batchedUpdates } from "react-dom";
 import rough from "roughjs/bin/rough";
 import { nanoid } from "nanoid";
+import { simplify } from "points-on-curve";
 
 import {
   clamp,
@@ -57,6 +58,7 @@ import {
   normalizeLink,
   toValidURL,
   getGridPoint,
+  getSizeFromPoints,
   debounce,
   distance,
   getFontString,
@@ -128,6 +130,7 @@ import {
   duplicateElements,
   hasBoundTextElement,
   isArrowElement,
+  isFreehandArrow,
   isBindingElement,
   isBindingElementType,
   isBoundToContainer,
@@ -1158,6 +1161,9 @@ class App extends React.Component<AppProps, AppState> {
         : undefined;
     if (tool === "laser") {
       return tools?.laser === true;
+    }
+    if (tool === "stickynote") {
+      return tools?.stickynote === true;
     }
     if (tool === "custom") {
       return tools?.custom === true;
@@ -5174,12 +5180,9 @@ class App extends React.Component<AppProps, AppState> {
       );
     }
     if (shape === "arrow" && this.state.activeTool.type === "arrow") {
-      const nextArrowType =
-        this.state.currentItemArrowType === ARROW_TYPE.sharp
-          ? ARROW_TYPE.round
-          : this.state.currentItemArrowType === ARROW_TYPE.round
-          ? ARROW_TYPE.elbow
-          : ARROW_TYPE.sharp;
+      const arrowTypes = Object.values(ARROW_TYPE);
+      const index = arrowTypes.indexOf(this.state.currentItemArrowType);
+      const nextArrowType = arrowTypes[(index + 1) % arrowTypes.length];
       this.setState({ currentItemArrowType: nextArrowType });
       this.cursorHints.onArrowTypeCycled(nextArrowType);
     } else if (shape === "arrow" || shape === "line") {
@@ -8109,7 +8112,7 @@ class App extends React.Component<AppProps, AppState> {
     // with the active tool allowed via `interaction.enabled.tools`, the
     // pointer keeps driving it through the full flow below — safe while
     // non-interactive because that implies view mode, whose gates constrain
-    // everything except the tool-usage path (laser & custom tools)
+    // everything except the tool-usage path
 
     const selectedElements = this.scene.getSelectedElements(this.state);
 
@@ -8576,8 +8579,14 @@ class App extends React.Component<AppProps, AppState> {
       );
     }
 
-    const onPointerMove =
-      this.onPointerMoveFromPointerDownHandler(pointerDownState);
+    const newElement = this.state.newElement;
+    const onPointerMove = isFreehandArrow(newElement)
+      ? this.onFreehandArrowPointerMove(
+          newElement,
+          pointerDownState,
+          event.pointerId,
+        )
+      : this.onPointerMoveFromPointerDownHandler(pointerDownState);
 
     const onPointerUp =
       this.onPointerUpFromPointerDownHandler(pointerDownState);
@@ -9268,10 +9277,15 @@ class App extends React.Component<AppProps, AppState> {
 
       this.cursor.set(CURSOR_TYPE.POINTER);
     } else {
+      const freehand =
+        elementType === "arrow" &&
+        this.state.currentItemArrowType === ARROW_TYPE.freehand;
       const [gridX, gridY] = getGridPoint(
         pointerDownState.origin.x,
         pointerDownState.origin.y,
-        event[KEYS.CTRL_OR_CMD] ? null : this.getEffectiveGridSize(),
+        freehand || event[KEYS.CTRL_OR_CMD]
+          ? null
+          : this.getEffectiveGridSize(),
       );
 
       const topLayerFrame = this.getTopLayerFrameAtSceneCoords({
@@ -9304,7 +9318,7 @@ class App extends React.Component<AppProps, AppState> {
               roughness: this.state.currentItemRoughness,
               opacity: this.state.currentItemOpacity,
               roundness:
-                this.state.currentItemArrowType === ARROW_TYPE.round
+                freehand || this.state.currentItemArrowType === ARROW_TYPE.round
                   ? { type: ROUNDNESS.PROPORTIONAL_RADIUS }
                   : // note, roundness doesn't have any effect for elbow arrows,
                     // but it's best to set it to null as well
@@ -9314,6 +9328,7 @@ class App extends React.Component<AppProps, AppState> {
               locked: false,
               frameId: topLayerFrame ? topLayerFrame.id : null,
               elbowed: this.state.currentItemArrowType === ARROW_TYPE.elbow,
+              freehand,
               fixedSegments:
                 this.state.currentItemArrowType === ARROW_TYPE.elbow
                   ? []
@@ -9343,14 +9358,15 @@ class App extends React.Component<AppProps, AppState> {
         pointerDownState.origin.y,
       );
       const elementsMap = this.scene.getNonDeletedElementsMap();
-      const boundElement = isBindingEnabled(this.state)
-        ? getHoveredElementForBinding(
-            point,
-            this.scene.getNonDeletedElements(),
-            elementsMap,
-            this.state.zoom,
-          )
-        : null;
+      const boundElement =
+        !freehand && isBindingEnabled(this.state)
+          ? getHoveredElementForBinding(
+              point,
+              this.scene.getNonDeletedElements(),
+              elementsMap,
+              this.state.zoom,
+            )
+          : null;
 
       this.scene.mutateElement(element, {
         points: [pointFrom<LocalPoint>(0, 0), pointFrom<LocalPoint>(0, 0)],
@@ -9358,7 +9374,7 @@ class App extends React.Component<AppProps, AppState> {
 
       this.insertNewElement(element);
 
-      if (isBindingElement(element)) {
+      if (!freehand && isBindingElement(element)) {
         // Do the initial binding so the binding strategy has the initial state
         bindOrUnbindBindingElement(
           element,
@@ -9391,7 +9407,7 @@ class App extends React.Component<AppProps, AppState> {
         this.setState((prevState) => {
           let linearElementEditor = null;
           let nextSelectedElementIds = prevState.selectedElementIds;
-          if (isLinearElement(element)) {
+          if (!freehand && isLinearElement(element)) {
             linearElementEditor = new LinearElementEditor(
               element,
               this.scene.getNonDeletedElementsMap(),
@@ -9440,7 +9456,11 @@ class App extends React.Component<AppProps, AppState> {
         });
       });
 
-      if (isBindingElement(element) && getFeatureFlag("COMPLEX_BINDINGS")) {
+      if (
+        !freehand &&
+        isBindingElement(element) &&
+        getFeatureFlag("COMPLEX_BINDINGS")
+      ) {
         this.handleDelayedBindModeChange(element, boundElement);
       }
     }
@@ -9648,6 +9668,84 @@ class App extends React.Component<AppProps, AppState> {
         return;
       }
       this.maybeDragNewGenericElement(pointerDownState, event);
+    });
+  }
+
+  private appendFreehandArrowPoint(
+    arrow: ExcalidrawArrowElement,
+    points: LocalPoint[],
+    pointer: { clientX: number; clientY: number },
+    origin: { x: number; y: number },
+    minimumDistance: number,
+  ): boolean {
+    const scenePoint = viewportCoordsToSceneCoords(pointer, this.state);
+    const { x, y } = this.state.pageSetup
+      ? clampGesturePointer(this.state.pageSetup, origin, scenePoint)
+      : scenePoint;
+    const next = pointFrom<LocalPoint>(x - arrow.x, y - arrow.y);
+    const last = points[points.length - 1];
+    if (pointDistance(last, next) <= minimumDistance) {
+      return false;
+    }
+    // Point-down seeds two coincident points for the linear renderer.
+    if (points.length === 2 && pointDistance(points[0], last) === 0) {
+      points[1] = next;
+    } else {
+      points.push(next);
+    }
+    return true;
+  }
+
+  private onFreehandArrowPointerMove(
+    arrow: NonDeleted<ExcalidrawArrowElement>,
+    pointerDownState: PointerDownState,
+    pointerId: number,
+  ) {
+    const pending: PointerEvent[] = [];
+    const renderStroke = withBatchedUpdatesThrottled(() => {
+      const samples = pending.splice(0);
+      if (this.state.newElement !== arrow) {
+        return;
+      }
+      const points = [...arrow.points];
+      const minimumDistance = 1 / this.state.zoom.value;
+      let changed = false;
+      for (const sample of samples) {
+        if (
+          this.appendFreehandArrowPoint(
+            arrow,
+            points,
+            sample,
+            pointerDownState.origin,
+            minimumDistance,
+          )
+        ) {
+          changed = true;
+        }
+      }
+      if (changed) {
+        this.scene.mutateElement(
+          arrow,
+          { points },
+          {
+            informMutation: false,
+            isDragging: false,
+          },
+        );
+        this.setState({ newElement: arrow });
+      }
+    });
+
+    // Render once per frame while keeping all pointer samples in the stroke.
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerId === pointerId) {
+        pending.push(...(event.getCoalescedEvents?.() ?? []), event);
+        renderStroke();
+      }
+    };
+    return Object.assign(onMove, {
+      flush: renderStroke.flush,
+      cancel: renderStroke.cancel,
     });
   }
 
@@ -10758,6 +10856,40 @@ class App extends React.Component<AppProps, AppState> {
         childEvent,
       );
 
+      if (isFreehandArrow(newElement)) {
+        const samples = [...newElement.points];
+        this.appendFreehandArrowPoint(
+          newElement,
+          samples,
+          childEvent,
+          pointerDownState.origin,
+          0,
+        );
+        const { width, height } = getSizeFromPoints(samples);
+        const zoom = this.state.zoom.value;
+        if (
+          childEvent.type !== "pointerup" ||
+          Math.max(width, height) * zoom < DRAGGING_THRESHOLD
+        ) {
+          this.updateScene({
+            elements: this.scene
+              .getElementsIncludingDeleted()
+              .filter(({ id }) => id !== newElement.id),
+            appState: {
+              newElement: null,
+              selectedElementIds: makeNextSelectedElementIds({}, this.state),
+            },
+            captureUpdate: CaptureUpdateAction.NEVER,
+          });
+          return;
+        }
+
+        const points = simplify([...samples], 1 / zoom) as LocalPoint[];
+        this.scene.mutateElement(newElement, { points });
+        this.actionManager.executeAction(actionFinalize);
+        return;
+      }
+
       if (newElement?.type === "freedraw") {
         const scenePointer = viewportCoordsToSceneCoords(
           childEvent,
@@ -10971,7 +11103,8 @@ class App extends React.Component<AppProps, AppState> {
         this.store.scheduleCapture();
         this.scene.triggerUpdate();
 
-        if (activeTool.locked) {
+        const interactive = this.isInteractionEnabled();
+        if (activeTool.locked && interactive) {
           this.setState((prevState) => ({
             newElement: null,
             selectedElementIds: makeNextSelectedElementIds({}, prevState),
@@ -10984,13 +11117,16 @@ class App extends React.Component<AppProps, AppState> {
         this.setState({
           newElement: null,
           activeTool: updateActiveTool(this.state, {
-            type: this.state.preferredSelectionTool.type,
+            type: interactive
+              ? this.state.preferredSelectionTool.type
+              : "selection",
           }),
         });
         this.text.startTextEditing({
           sceneX: newElement.x + newElement.width / 2,
           sceneY: newElement.y + newElement.height / 2,
           container: newElement,
+          textElement: interactive ? undefined : null,
         });
         return;
       }

@@ -6,11 +6,15 @@ include!("plugin_dist_check.rs");
 /// `tauri build` creates the real CLI first (beforeBuildCommand runs
 /// scripts/build-cli.mjs); plain `cargo check/test` and `tauri dev` get a stub
 /// that explains how to build it, so they keep working without that step.
-fn ensure_cli_sidecar() {
+fn ensure_sidecar(name: &str) {
     let triple = std::env::var("TARGET").expect("cargo sets TARGET");
     // tauri-build wants `.exe` on Windows targets.
-    let ext = if triple.contains("windows") { ".exe" } else { "" };
-    let path = format!("binaries/vaultdraw-{triple}{ext}");
+    let ext = if triple.contains("windows") {
+        ".exe"
+    } else {
+        ""
+    };
+    let path = format!("binaries/{name}-{triple}{ext}");
     println!("cargo:rerun-if-changed={path}");
     if Path::new(&path).exists() {
         return;
@@ -70,8 +74,52 @@ fn ensure_official_plugin_dirs() {
     }
 }
 
+fn compile_voice_audio() {
+    use std::{path::PathBuf, process::Command};
+
+    let source = "VoiceAudio.m";
+    println!("cargo:rerun-if-changed={source}");
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("cargo sets OUT_DIR"));
+    let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
+        Ok("aarch64") => "arm64",
+        Ok("x86_64") => "x86_64",
+        _ => panic!("unsupported macOS architecture"),
+    };
+    let object = out.join("VoiceAudio.o");
+    let library = out.join("libvaultdraw_voice_audio.a");
+    let status = Command::new("xcrun")
+        .args([
+            "clang",
+            "-fobjc-arc",
+            "-arch",
+            arch,
+            "-mmacosx-version-min=13.0",
+            "-c",
+            source,
+            "-o",
+        ])
+        .arg(&object)
+        .status()
+        .expect("run clang for voice audio");
+    assert!(status.success(), "compile VoiceAudio.m");
+    let status = Command::new("xcrun")
+        .args(["ar", "crs"])
+        .arg(&library)
+        .arg(&object)
+        .status()
+        .expect("archive voice audio");
+    assert!(status.success(), "archive VoiceAudio.o");
+    println!("cargo:rustc-link-search=native={}", out.display());
+    println!("cargo:rustc-link-lib=static=vaultdraw_voice_audio");
+    println!("cargo:rustc-link-lib=framework=AVFoundation");
+}
+
 fn main() {
-    ensure_cli_sidecar();
+    ensure_sidecar("vaultdraw");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        ensure_sidecar("vaultdraw-speech");
+        compile_voice_audio();
+    }
     ensure_official_plugin_dirs();
     tauri_build::build()
 }

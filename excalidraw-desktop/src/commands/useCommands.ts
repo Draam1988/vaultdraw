@@ -111,6 +111,7 @@ export interface CommandRunner {
 interface Options {
   handlers: CommandHandlers;
   app: AppContext;
+  allowCommand?: (id: string) => boolean;
 }
 
 /** `when` rules that depend on where the key was pressed do not apply to run(). */
@@ -126,7 +127,7 @@ const FOCUS_RULES = new Set([
 export function useCommandDispatcher(
   doc: Document | null,
   win: Window | null,
-  { handlers, app }: Options,
+  { handlers, app, allowCommand }: Options,
 ): CommandRunner {
   const platform = useMemo(() => detectPlatform(win), [win]);
   const overrides = useHotkeyOverrides(win);
@@ -148,12 +149,21 @@ export function useCommandDispatcher(
   // A half-typed sequence refers to the old trie: drop it on every rebuild.
   useEffect(() => cancelPendingSequence(), [keymap, seqRoot]);
 
-  const live = useRef({ handlers, app, keymap, seqRoot, keyOptions });
-  live.current = { handlers, app, keymap, seqRoot, keyOptions };
-  const handlerFor = useCallback(
-    (id: string) => live.current.handlers[id] ?? getRegisteredHandler(id),
-    [],
-  );
+  const live = useRef({
+    handlers,
+    app,
+    allowCommand,
+    keymap,
+    seqRoot,
+    keyOptions,
+  });
+  live.current = { handlers, app, allowCommand, keymap, seqRoot, keyOptions };
+  const handlerFor = useCallback((id: string) => {
+    const { allowCommand, handlers } = live.current;
+    return allowCommand?.(id) === false
+      ? undefined
+      : handlers[id] ?? getRegisteredHandler(id);
+  }, []);
 
   const context = useCallback(
     (): CommandContext =>

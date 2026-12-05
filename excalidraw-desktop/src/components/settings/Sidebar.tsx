@@ -1,5 +1,7 @@
 import { Fragment, useRef } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import { useListKeys } from "../../commands/useListKeys";
 
 import {
@@ -151,8 +153,8 @@ export const Sidebar = ({
           ref={searchRef}
           type="search"
           className="vault-settings-search__input"
-          placeholder="Search settings"
-          aria-label="Search settings"
+          placeholder={courseText("Search settings")}
+          aria-label={courseText("Search settings")}
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           onKeyDown={handleSearchKeyDown}
@@ -163,7 +165,7 @@ export const Sidebar = ({
           <button
             type="button"
             className="vault-settings-search__clear"
-            aria-label="Clear settings search"
+            aria-label={courseText("Clear settings search")}
             onClick={() => {
               onQueryChange("");
               searchRef?.current?.focus();
@@ -178,7 +180,7 @@ export const Sidebar = ({
         className="vault-settings-nav"
         role="tablist"
         aria-orientation="vertical"
-        aria-label="Settings pages"
+        aria-label={courseText("Settings pages")}
       >
         {pages.map((page, i) => {
           const active = page.id === activePage;
@@ -191,7 +193,7 @@ export const Sidebar = ({
                 aria-hidden="true"
                 data-group={page.group}
               >
-                {page.group}
+                {courseText(page.group)}
               </div>
             ) : null;
           return (

@@ -6,6 +6,11 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import {
+  courseCommandTitle,
+  courseText,
+} from "../../../localization/courseLanguage";
+
 import { allCommands } from "../../../commands/commands";
 import {
   drawingOpenCommandId,
@@ -220,7 +225,10 @@ const HotkeysPage = () => {
       .filter((c) => parseDrawingOpenCommandId(c.id) !== null)
       .sort((a, b) => a.title.localeCompare(b.title));
     return [...sorted, ...drawings].map((command) => ({
-      command,
+      command:
+        parseDrawingOpenCommandId(command.id) === null
+          ? { ...command, title: courseCommandTitle(command.title) }
+          : command,
       keys: effectiveKeys(command, overrides, platform),
       customised: isCustomised(command, overrides, platform),
       conflicted: conflicts.has(command.id),
@@ -280,11 +288,11 @@ const HotkeysPage = () => {
     <button
       type="button"
       className="vault-hotkeys__pending"
-      aria-label="Cancel recording"
+      aria-label={courseText("Cancel recording")}
       onClick={() => setRecording(null)}
     >
       <IconKeyboard width="13" height="13" aria-hidden="true" />
-      <span>Press keys…</span>
+      <span>{courseText("Press keys…")}</span>
       <kbd>Esc</kbd>
       <span>cancels</span>
     </button>
@@ -307,11 +315,11 @@ const HotkeysPage = () => {
           />
         </span>
       )}
-      <span>Enter saves, Backspace undoes, Esc cancels</span>
+      <span>{courseText("Enter saves, Backspace undoes, Esc cancels")}</span>
       <button
         type="button"
         className="vault-hotkeys__cancel"
-        aria-label="Cancel recording"
+        aria-label={courseText("Cancel recording")}
         onClick={() => {
           setRecording(null);
           setSeq([]);
@@ -344,9 +352,9 @@ const HotkeysPage = () => {
           {customised && !isDrawing(command) && (
             <span
               className="vault-hotkeys__dot"
-              title="Customised"
+              title={courseText("Customised")}
               role="img"
-              aria-label="Customised"
+              aria-label={courseText("Customised")}
             />
           )}
         </div>
@@ -393,7 +401,7 @@ const HotkeysPage = () => {
                 startRecording({ kind: "sequence", id: command.id })
               }
             >
-              Sequence
+              {courseText("Sequence")}
             </button>
           )}
           {recordingSeq && sequencePending}
@@ -413,7 +421,7 @@ const HotkeysPage = () => {
               type="button"
               className="vault-hotkeys__icon-btn vault-hotkeys__reveal"
               aria-label={`Reset ${command.title} to default`}
-              title="Reset to default"
+              title={courseText("Reset to default")}
               onClick={() => setHotkeyOverride(command.id, null, win)}
             >
               <IconRefresh width="13" height="13" aria-hidden="true" />
@@ -430,14 +438,14 @@ const HotkeysPage = () => {
                 }
               >
                 <IconPlus width="12" height="12" aria-hidden="true" />
-                <span>Add shortcut</span>
+                <span>{courseText("Add shortcut")}</span>
               </button>
             ) : (
               <button
                 type="button"
                 className="vault-hotkeys__icon-btn vault-hotkeys__reveal"
                 aria-label={addLabel}
-                title="Add shortcut"
+                title={courseText("Add shortcut")}
                 onClick={() =>
                   startRecording({ kind: "command", id: command.id })
                 }
@@ -489,7 +497,7 @@ const HotkeysPage = () => {
               <button
                 type="button"
                 className="vault-hotkeys__remove"
-                aria-label="Clear key filter"
+                aria-label={courseText("Clear key filter")}
                 onClick={() => setChordFilter(null)}
               >
                 ×
@@ -501,8 +509,8 @@ const HotkeysPage = () => {
             <input
               type="search"
               className="vault-hotkeys__input"
-              placeholder="Filter commands or press a shortcut"
-              aria-label="Filter hotkeys"
+              placeholder={courseText("Filter commands or press a shortcut")}
+              aria-label={courseText("Filter hotkeys")}
               value={text}
               onChange={(e) => setText(e.target.value)}
               spellCheck={false}
@@ -528,7 +536,11 @@ const HotkeysPage = () => {
         </div>
       </div>
 
-      <div className="vault-hotkeys__chips" role="group" aria-label="Show">
+      <div
+        className="vault-hotkeys__chips"
+        role="group"
+        aria-label={courseText("Show")}
+      >
         {FILTERS.filter(
           (f) => f.id !== "conflicts" || counts.conflicts > 0 || chip === f.id,
         ).map(({ id, label }) => (
@@ -555,14 +567,14 @@ const HotkeysPage = () => {
           <IconRefresh width="13" height="13" aria-hidden="true" />
           {confirmReset
             ? `Reset ${counts.customised}? Click again`
-            : "Reset all"}
+            : courseText("Reset all")}
         </button>
       </div>
 
-      <ul className="vault-hotkeys__list" aria-label="Hotkeys">
+      <ul className="vault-hotkeys__list" aria-label={courseText("Hotkeys")}>
         {commandRowCount === 0 && drawingRows.length === 0 && (
           <li className="vault-settings-empty" role="status">
-            No commands match.
+            {courseText("No commands match.")}
           </li>
         )}
         {groups.map((group) => [
@@ -571,7 +583,7 @@ const HotkeysPage = () => {
             className="vault-hotkeys__group"
             role="presentation"
           >
-            {group.category}
+            {courseText(group.category)}
           </li>,
           ...group.infos.map(renderRow),
         ])}
@@ -580,14 +592,19 @@ const HotkeysPage = () => {
       {(pickDrawing || drawingRows.length > 0) && (
         <section
           className="vault-hotkeys__drawings"
-          aria-label="Drawing shortcuts"
+          aria-label={courseText("Drawing shortcuts")}
           data-testid="drawing-shortcuts"
         >
-          <h3 className="vault-hotkeys__heading">Drawing shortcuts</h3>
-          <ul className="vault-hotkeys__list" aria-label="Drawing shortcuts">
+          <h3 className="vault-hotkeys__heading">
+            {courseText("Drawing shortcuts")}
+          </h3>
+          <ul
+            className="vault-hotkeys__list"
+            aria-label={courseText("Drawing shortcuts")}
+          >
             {drawingRows.length === 0 && (
               <li className="vault-settings-empty" role="status">
-                No drawing has a shortcut yet.
+                {courseText("No drawing has a shortcut yet.")}
               </li>
             )}
             {drawingRows.map(renderRow)}
@@ -598,7 +615,7 @@ const HotkeysPage = () => {
               className="vault-btn vault-btn--sm"
               onClick={() => void addDrawingShortcut()}
             >
-              Add drawing shortcut…
+              {courseText("Add drawing shortcut…")}
             </button>
           )}
         </section>

@@ -20,6 +20,8 @@ import { Fonts } from "@excalidraw/excalidraw";
 
 import type { ExcalidrawElement } from "@excalidraw/element/types";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import type { StyledTool, ToolStyle } from "../../../toolDefaults/toolStyles";
 
 const W = 240;
@@ -277,6 +279,13 @@ const arrowGeometry = (type: string | undefined) => {
       end: { x: 200, y: 40, angle: Math.atan2(40 + 6, 200 - 120) },
     };
   }
+  if (type === "freehand") {
+    return {
+      d: "M40 54C73 6 108 10 127 37S170 62 200 18",
+      start: { x: 40, y: 54, angle: Math.atan2(48, -33) },
+      end: { x: 200, y: 18, angle: Math.atan2(-44, 30) },
+    };
+  }
   const angle = Math.atan2(18 - 54, 200 - 40);
   return {
     d: "M40 54L200 18",
@@ -477,7 +486,7 @@ export const PenPreview = ({
           fill={onCanvas("#868e96", theme)}
           style={{ fontSize: 15 }}
         >
-          Highlighted notes go behind
+          {courseText("Highlighted notes go behind")}
         </text>
       )}
       <g

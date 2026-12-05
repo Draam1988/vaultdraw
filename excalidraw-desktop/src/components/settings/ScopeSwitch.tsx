@@ -1,5 +1,7 @@
 import { useId, useRef, type KeyboardEvent } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import { useSettings } from "./SettingsContext";
 
 import { SCOPE_SWITCH_HELP, vaultScopeDisabledReason } from "./scopeHelp";
@@ -7,8 +9,8 @@ import { SCOPE_SWITCH_HELP, vaultScopeDisabledReason } from "./scopeHelp";
 import type { SettingsScope } from "./settingsScope";
 
 const OPTIONS: readonly { scope: SettingsScope; label: string }[] = [
-  { scope: "global", label: "Global" },
-  { scope: "vault", label: "This vault" },
+  { scope: "global", label: courseText("Global") },
+  { scope: "vault", label: courseText("This vault") },
 ];
 
 /**
@@ -56,7 +58,7 @@ export const ScopeSwitch = () => {
         ref={listRef}
         className="vault-scope-switch"
         role="radiogroup"
-        aria-label="Settings scope"
+        aria-label={courseText("Settings scope")}
         data-testid="settings-scope"
         onKeyDown={handleKeyDown}
       >

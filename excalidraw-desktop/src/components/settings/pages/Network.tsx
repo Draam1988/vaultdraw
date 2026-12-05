@@ -1,3 +1,4 @@
+import { courseText } from "../../../localization/courseLanguage";
 import { isOffline, updatePreferences } from "../../../vault/preferences";
 import { SettingRow } from "../SettingRow";
 import { usePreference } from "../usePreference";
@@ -37,7 +38,9 @@ const NetworkUpdatesSetting = () => {
       htmlFor="vault-network-updates"
       disabled={off}
       description={
-        off ? "Offline mode is on, so nothing is checked." : undefined
+        off
+          ? courseText("Offline mode is on, so nothing is checked.")
+          : undefined
       }
     >
       <Switch
@@ -65,7 +68,7 @@ const downloadSetting = (
         id={id}
         htmlFor={`vault-${id}`}
         disabled={off}
-        description={off ? "Offline mode is on." : undefined}
+        description={off ? courseText("Offline mode is on.") : undefined}
         onReset={
           allowed === undefined
             ? undefined

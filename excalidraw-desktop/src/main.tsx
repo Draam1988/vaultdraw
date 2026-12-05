@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { isRussianCourse } from "./localization/courseLanguage";
 import { installMemoryManagement } from "./memory/install";
 import { installCanvasTracker } from "./perf/canvasTracker";
 import { installNativeContextMenuSuppression } from "./platform/nativeContextMenu";
@@ -50,6 +51,7 @@ if (!mountNode) {
 }
 
 const ownerDocument = mountNode.ownerDocument;
+ownerDocument.documentElement.lang = isRussianCourse ? "ru" : "en";
 const ownerWindow = ownerDocument.defaultView;
 if (!ownerWindow) {
   throw new Error("Vaultdraw: mount window is unavailable");

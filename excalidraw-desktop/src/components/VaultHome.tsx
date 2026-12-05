@@ -1,9 +1,11 @@
+import { useSyncExternalStore } from "react";
+
+import { courseText } from "../localization/courseLanguage";
 /**
  * Vault home: the empty state while no drawing is open. Four primary actions
  * (each runs a registry command and shows its live shortcut) and the recent
  * drawings. Plain buttons, so Tab / Enter reach everything.
  */
-import { useSyncExternalStore } from "react";
 
 import { PALETTE_COMMANDS_ID, PALETTE_FILES_ID } from "../commands/commands";
 import { formatChord } from "../commands/keys";
@@ -38,26 +40,26 @@ export interface HomeAction {
 export const HOME_ACTIONS: readonly HomeAction[] = [
   {
     id: "vault.newDrawing",
-    label: "New drawing",
+    label: courseText("New drawing"),
     icon: <IconPlus />,
     writes: true,
     primary: true,
   },
   {
     id: "vault.newFromTemplate",
-    label: "New from template…",
+    label: courseText("New from template…"),
     icon: <IconTemplate />,
     writes: true,
   },
   {
     id: PALETTE_FILES_ID,
-    label: "Go to drawing",
+    label: courseText("Go to drawing"),
     icon: <IconSearch />,
     writes: false,
   },
   {
     id: PALETTE_COMMANDS_ID,
-    label: "Show all commands",
+    label: courseText("Show all commands"),
     icon: <IconCommand />,
     writes: false,
   },
@@ -69,7 +71,7 @@ export const HOME_ACTIONS: readonly HomeAction[] = [
  */
 const OBSIDIAN_IMPORT: HomeAction = {
   id: OBSIDIAN_IMPORT_COMMAND_ID,
-  label: "Import Obsidian vault…",
+  label: courseText("Import Obsidian vault…"),
   icon: <IconFolderOpen />,
   writes: true,
 };
@@ -126,9 +128,13 @@ export const VaultHome = ({
       <div className="vault-empty-state__icon">
         <IconDrawing width="40" height="40" />
       </div>
-      <h2 className="vault-empty-state__title">No drawing open</h2>
+      <h2 className="vault-empty-state__title">
+        {courseText("No drawing open")}
+      </h2>
       <p className="vault-empty-state__desc">
-        Pick a drawing from the navigator or start something new.
+        {courseText(
+          "Pick a drawing from the navigator or start something new.",
+        )}
       </p>
       <div className="vault-home__actions">
         {[...HOME_ACTIONS, ...(hasObsidianImport ? [OBSIDIAN_IMPORT] : [])]

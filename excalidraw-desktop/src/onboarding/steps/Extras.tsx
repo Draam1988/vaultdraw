@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import {
   EXTENSION_FIELDS,
   type ExtensionId,
@@ -21,29 +23,33 @@ export const SETUP_EXTRAS: readonly {
 }[] = [
   {
     id: "notes",
-    label: "Markdown notes",
-    hint: "Open and edit .md files next to your drawings.",
+    label: courseText("Markdown notes"),
+    hint: courseText("Open and edit .md files next to your drawings."),
   },
-  { id: "formula", label: "Formulas", hint: "Typeset maths on the canvas." },
+  {
+    id: "formula",
+    label: courseText("Formulas"),
+    hint: courseText("Typeset maths on the canvas."),
+  },
   {
     id: "mermaid",
-    label: "Mermaid diagrams",
-    hint: "Turn Mermaid text into shapes.",
+    label: courseText("Mermaid diagrams"),
+    hint: courseText("Turn Mermaid text into shapes."),
   },
   {
     id: "pdf-import",
-    label: "PDF import",
-    hint: "Bring PDF pages in as pictures.",
+    label: courseText("PDF import"),
+    hint: courseText("Bring PDF pages in as pictures."),
   },
   {
     id: "graph",
-    label: "Graph view",
-    hint: "See how your drawings link together.",
+    label: courseText("Graph view"),
+    hint: courseText("See how your drawings link together."),
   },
   {
     id: "history",
-    label: "History panel",
-    hint: "Browse and restore earlier versions.",
+    label: courseText("History panel"),
+    hint: courseText("Browse and restore earlier versions."),
   },
 ];
 
@@ -71,8 +77,10 @@ export const Extras = ({ env }: StepProps) => {
       {/* Read the setting: on a re-run the AI assistant may be on (toimprove 326). */}
       <p className="vault-setup__note" data-testid="setup-ai-note">
         {prefs.aiEnabled
-          ? "AI assistant: on. Turn it off in Settings."
-          : "AI assistant: off. It sends nothing until you turn it on in Settings, where its privacy note is shown first."}
+          ? courseText("AI assistant: on. Turn it off in Settings.")
+          : courseText(
+              "AI assistant: off. It sends nothing until you turn it on in Settings, where its privacy note is shown first.",
+            )}
       </p>
     </>
   );

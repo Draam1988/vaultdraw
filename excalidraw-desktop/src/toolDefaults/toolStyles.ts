@@ -44,7 +44,12 @@ export const FILL_STYLE_VALUES = [
 ] as const;
 export const STROKE_STYLE_VALUES = ["solid", "dashed", "dotted"] as const;
 export const ROUNDNESS_VALUES = ["sharp", "round"] as const;
-export const ARROW_TYPE_VALUES = ["sharp", "round", "elbow"] as const;
+export const ARROW_TYPE_VALUES = [
+  "sharp",
+  "round",
+  "elbow",
+  "freehand",
+] as const;
 export const TEXT_ALIGN_VALUES = ["left", "center", "right"] as const;
 /** "none" = no arrowhead (TOML has no null). */
 export const ARROWHEAD_VALUES = [

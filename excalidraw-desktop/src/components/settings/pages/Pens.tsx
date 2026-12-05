@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { LASER_LIMITS } from "../../../pens/laserSettings";
 import {
   DEFAULT_PEN_PRESETS,
@@ -145,7 +147,7 @@ const PenRows = ({
   useEffect(() => setName(pen.name), [pen.name]);
   return (
     <div className="vault-tools-rows" data-testid={`pen-row-${n}`}>
-      <ToolsRow label="Name">
+      <ToolsRow label={courseText("Name")}>
         <input
           className="vault-input vault-tools-text"
           aria-label={`Pen ${n} name`}
@@ -160,7 +162,7 @@ const PenRows = ({
           onBlur={() => setName(pen.name)}
         />
       </ToolsRow>
-      <ToolsRow label="Colour">
+      <ToolsRow label={courseText("Colour")}>
         <ColorSwatches
           canvasTheme={canvasTheme}
           colors={PEN_COLORS}
@@ -171,7 +173,7 @@ const PenRows = ({
           customTitle={`Custom colour for pen ${n}`}
         />
       </ToolsRow>
-      <ToolsRow label="Width" hint="px">
+      <ToolsRow label={courseText("Width")} hint="px">
         <NumberField
           label={`Pen ${n} width`}
           value={pen.width}
@@ -181,7 +183,7 @@ const PenRows = ({
           onCommit={(width) => onChange({ width })}
         />
       </ToolsRow>
-      <ToolsRow label="Opacity" hint="%">
+      <ToolsRow label={courseText("Opacity")} hint="%">
         <NumberField
           label={`Pen ${n} opacity`}
           value={pen.opacity}
@@ -198,7 +200,7 @@ const PenRows = ({
           onChange={(pressure) => onChange({ pressure })}
         />
       </ToolsRow>
-      <ToolsRow label="Smoothing">
+      <ToolsRow label={courseText("Smoothing")}>
         <input
           type="range"
           className="vault-range"
@@ -212,14 +214,14 @@ const PenRows = ({
           }
         />
       </ToolsRow>
-      <ToolsRow label="Highlighter" hint="behind other strokes">
+      <ToolsRow label={courseText("Highlighter")} hint="behind other strokes">
         <Switch
           checked={pen.highlighter}
           label={`Pen ${n} highlighter`}
           onChange={(highlighter) => onChange({ highlighter })}
         />
       </ToolsRow>
-      <ToolsRow label="Remove this pen">
+      <ToolsRow label={courseText("Remove this pen")}>
         <button
           type="button"
           className="vault-btn vault-btn--sm vault-tools-danger"
@@ -228,7 +230,7 @@ const PenRows = ({
           onClick={onRemove}
         >
           <IconTrash width="12" height="12" aria-hidden="true" />
-          Remove pen
+          {courseText("Remove pen")}
         </button>
       </ToolsRow>
     </div>
@@ -245,7 +247,11 @@ const PenPicker = ({
   selected: number;
   onSelect: (index: number) => void;
 }) => (
-  <div className="vault-tools-pens" role="radiogroup" aria-label="Pens">
+  <div
+    className="vault-tools-pens"
+    role="radiogroup"
+    aria-label={courseText("Pens")}
+  >
     {pens.map((pen, i) => (
       <button
         // Position is the identity: presets are selected by Alt+number.
@@ -302,10 +308,10 @@ export const PenPanel = () => {
           }}
         >
           <IconPlus width="12" height="12" aria-hidden="true" />
-          Add pen
+          {courseText("Add pen")}
         </button>
         <ResetButton
-          label="Reset to defaults"
+          label={courseText("Reset to defaults")}
           title="Restore the built-in pens"
           onClick={() => save(PEN_DEFAULTS.map((p) => ({ ...p })))}
         />
@@ -417,7 +423,7 @@ export const LaserPanel = () => {
     <ToolsPanel section="laser" settingId="laser-color" testId="tools-laser">
       <ToolsPanelHeader section="laser">
         <ResetButton
-          label="Reset laser"
+          label={courseText("Reset laser")}
           title="Restore the default laser"
           disabled={!customised}
           onClick={() => resetLaser(win)}
@@ -430,7 +436,7 @@ export const LaserPanel = () => {
         theme={theme}
       />
       <div className="vault-tools-rows">
-        <ToolsRow label="Colour">
+        <ToolsRow label={courseText("Colour")}>
           <LaserColor />
         </ToolsRow>
         {LASER_NUMBERS.map((spec) => (

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import {
   EAGER_THEME_IDS,
   builtinThemeFiles,
@@ -20,9 +22,9 @@ import { ChoiceGroup } from "../controls";
 import type { StepProps } from "../types";
 
 const MODES = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "Follow system" },
+  { value: "light", label: courseText("Light") },
+  { value: "dark", label: courseText("Dark") },
+  { value: "system", label: courseText("Follow system") },
 ] as const;
 
 const useWindowPrefs = (win: Window) =>
@@ -80,7 +82,7 @@ export const Look = ({ env }: StepProps) => {
     <>
       <ChoiceGroup<VaultTheme>
         name="setup-mode"
-        label="Light or dark"
+        label={courseText("Light or dark")}
         value={prefs.theme}
         columns={3}
         options={MODES.map((m) => ({ value: m.value, label: m.label }))}
@@ -92,7 +94,7 @@ export const Look = ({ env }: StepProps) => {
       <AppPreview />
       <ChoiceGroup<string>
         name="setup-theme"
-        label="Theme"
+        label={courseText("Theme")}
         value={current}
         columns={2}
         compact
@@ -131,7 +133,7 @@ export const Look = ({ env }: StepProps) => {
       {accents.length > 0 && (
         <div className="vault-setup__accent">
           <span className="vault-setup__row-label" id="setup-accent-label">
-            Accent colour
+            {courseText("Accent colour")}
           </span>
           <div
             role="radiogroup"
@@ -145,14 +147,16 @@ export const Look = ({ env }: StepProps) => {
               <input
                 type="radio"
                 name="setup-accent"
-                aria-label="The theme's own"
+                aria-label={courseText("The theme's own")}
                 checked={prefs.accentColor === ""}
                 onChange={() => {
                   updatePreferences({ accentColor: "" }, win);
                   refreshAppearance();
                 }}
               />
-              <span className="vault-setup__accent-own">Theme's own</span>
+              <span className="vault-setup__accent-own">
+                {courseText("Theme's own")}
+              </span>
             </label>
             {accents.map((hex) => (
               <label
@@ -186,13 +190,13 @@ export const Look = ({ env }: StepProps) => {
           "More themes can be browsed once Offline mode is off."
         ) : (
           <>
-            More themes:{" "}
+            {courseText("More themes:")}{" "}
             <button
               type="button"
               className="vault-setup__link"
               onClick={() => openInstallDialog({ mode: "browse" })}
             >
-              Browse community themes
+              {courseText("Browse community themes")}
             </button>
           </>
         )}

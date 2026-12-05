@@ -1,3 +1,4 @@
+import { courseText } from "../../../localization/courseLanguage";
 /**
  * Settings > Interface: show/hide and reorder the activity bar's entries.
  * Order and hidden set are two config keys saved together in one scope.
@@ -50,7 +51,10 @@ export const ActivityBarEntriesSetting = () => {
     >
       {() => (
         <div className="vault-abe">
-          <ul className="vault-abe__list" aria-label="Activity bar entries">
+          <ul
+            className="vault-abe__list"
+            aria-label={courseText("Activity bar entries")}
+          >
             {rows.map(({ entry, hidden: isHidden }, i) => {
               const Icon = entry.icon;
               const sameGroup = (j: number) =>
@@ -77,7 +81,7 @@ export const ActivityBarEntriesSetting = () => {
                       setOrder(moveActivityEntry(entries, order, entry.id, -1))
                     }
                   >
-                    Up
+                    {courseText("Up")}
                   </button>
                   <button
                     type="button"
@@ -88,7 +92,7 @@ export const ActivityBarEntriesSetting = () => {
                       setOrder(moveActivityEntry(entries, order, entry.id, 1))
                     }
                   >
-                    Down
+                    {courseText("Down")}
                   </button>
                   <Switch
                     checked={!isHidden}
@@ -105,7 +109,7 @@ export const ActivityBarEntriesSetting = () => {
               className="vault-btn vault-btn--ghost vault-btn--sm"
               onClick={reset}
             >
-              Reset order and visibility
+              {courseText("Reset order and visibility")}
             </button>
           )}
         </div>

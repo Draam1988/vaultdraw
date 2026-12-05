@@ -1,4 +1,4 @@
-import { ROUNDNESS, assertNever } from "@excalidraw/common";
+import { ARROW_TYPE, ROUNDNESS, assertNever } from "@excalidraw/common";
 
 import { pointsEqual } from "@excalidraw/math";
 
@@ -133,8 +133,23 @@ export const isElbowArrow = <T extends ExcalidrawElement>(
   return isArrowElement(element) && element.elbowed;
 };
 
+export const isFreehandArrow = <T extends ExcalidrawElement>(
+  element?: T | null,
+): element is T & ExcalidrawArrowElement & { freehand: true } =>
+  isArrowElement(element) && !element.elbowed && element.freehand === true;
+
+export const getArrowType = (element: ExcalidrawArrowElement) => {
+  if (element.elbowed) {
+    return ARROW_TYPE.elbow;
+  }
+  if (element.freehand) {
+    return ARROW_TYPE.freehand;
+  }
+  return element.roundness ? ARROW_TYPE.round : ARROW_TYPE.sharp;
+};
+
 /**
- * sharp or curved arrow, but not elbow
+ * Arrow that uses the ordinary linear editor rather than elbow routing.
  */
 export const isSimpleArrow = <T extends ExcalidrawElement>(
   element?: T,

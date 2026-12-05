@@ -1,5 +1,7 @@
 import { useId, useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import {
   permissionText,
   reviewIsFirst,
@@ -123,7 +125,7 @@ export const PluginRow = ({
           <div className="vault-plugin__title">
             <span className="vault-setting-label">{info.name}</span>
             <span className="vault-plugin__version">v{info.version}</span>
-            {!bundled && <Badge kind="warn">Unverified</Badge>}
+            {!bundled && <Badge kind="warn">{courseText("Unverified")}</Badge>}
             {enabled && !info.hostDisabled && !blocked && (
               <Badge kind="info">{RUNTIME_LABEL[state]}</Badge>
             )}
@@ -132,7 +134,7 @@ export const PluginRow = ({
             <div className="vault-setting-desc">{info.description}</div>
           )}
           <div className="vault-plugin__meta">
-            {bundled ? "Bundled" : "User plugin"}
+            {bundled ? courseText("Bundled") : courseText("User plugin")}
             {info.author && ` · ${info.author}`}
             {cost &&
               enabled &&
@@ -164,7 +166,7 @@ export const PluginRow = ({
                 aria-label={`Review ${info.name}`}
                 onClick={onReview}
               >
-                Review
+                {courseText("Review")}
               </button>
             </div>
           )}
@@ -204,7 +206,7 @@ export const PluginRow = ({
             aria-label={`${info.name} settings`}
             onClick={() => setOpen(!open)}
           >
-            {open ? "Hide settings" : "Settings"}
+            {open ? courseText("Hide settings") : courseText("Settings")}
           </button>
         )}
         <button
@@ -213,7 +215,7 @@ export const PluginRow = ({
           aria-label={`Open folder of ${info.name}`}
           onClick={onOpenFolder}
         >
-          Open folder
+          {courseText("Open folder")}
         </button>
         {(state === "active" || info.dev) && (
           <button
@@ -222,7 +224,7 @@ export const PluginRow = ({
             aria-label={`Reload ${info.name}`}
             onClick={onReload}
           >
-            Reload
+            {courseText("Reload")}
           </button>
         )}
         {dataBytes !== undefined && onDeleteData && (
@@ -245,7 +247,7 @@ export const PluginRow = ({
             aria-label={`Uninstall ${info.name}`}
             onClick={onUninstall}
           >
-            Uninstall
+            {courseText("Uninstall")}
           </button>
         )}
       </div>
@@ -253,7 +255,7 @@ export const PluginRow = ({
         <div id={panelId} className="vault-plugin__settings">
           <DeclaredSettingsPage
             pluginId={info.id}
-            title="Settings"
+            title={courseText("Settings")}
             scopeSwitch={false}
           />
         </div>

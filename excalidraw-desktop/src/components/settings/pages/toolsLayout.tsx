@@ -1,3 +1,4 @@
+import { courseText } from "../../../localization/courseLanguage";
 /**
  * Building blocks of the Tools settings page: tool icons, the panel header
  * (icon + name, actions on the right) and label-left / control-right rows.
@@ -85,7 +86,7 @@ export const ResetButton = ({
     onClick={onClick}
   >
     <IconRefresh width="12" height="12" aria-hidden="true" />
-    Reset
+    {courseText("Reset")}
   </button>
 );
 

@@ -20,6 +20,8 @@ import {
   useState,
 } from "react";
 
+import { courseText } from "../localization/courseLanguage";
+
 import { drawingStem } from "../vault/fileKind";
 
 import { chordFromEvent } from "../commands/keys";
@@ -67,16 +69,16 @@ const MODE_TEXT: Record<
   { label: string; chip: string; placeholder: string; hint: string }
 > = {
   files: {
-    label: "Go to drawing",
-    chip: "Drawings",
-    placeholder: "Search drawings…",
+    label: courseText("Go to drawing"),
+    chip: courseText("Drawings"),
+    placeholder: courseText("Search drawings…"),
     hint: "",
   },
   commands: {
-    label: "Run a command",
-    chip: "Commands",
+    label: courseText("Run a command"),
+    chip: courseText("Commands"),
     placeholder: "",
-    hint: " Search commands…",
+    hint: ` ${courseText("Search commands…")}`,
   },
 };
 const NO_ITEMS: readonly PaletteItem[] = [];
@@ -606,7 +608,7 @@ export const QuickSwitcher = ({
         className="vault-modal vd-dialog vd-dialog--bare vault-quick"
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={courseText("Command palette")}
       >
         <div className="vault-quick__bar">
           {query === COMMANDS_PREFIX && (

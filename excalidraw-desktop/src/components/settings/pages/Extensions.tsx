@@ -1,10 +1,12 @@
+import { useSyncExternalStore } from "react";
+
+import { courseText } from "../../../localization/courseLanguage";
 /**
  * Settings → Extensions: one switch per built-in extension (`[extensions]`),
  * plus the two features that already have their own key (history,
  * thumbnails). Off means not created: the feature loads nothing and runs
  * nothing. Loaded only when the page is shown (extensionsEntry.tsx).
  */
-import { useSyncExternalStore } from "react";
 
 import { beginBisect } from "../../../extensionSwitches/bisectCommands";
 import {
@@ -69,7 +71,7 @@ const ExtensionRow = ({ ext }: { ext: BuiltinExtension }) => {
   return (
     <Row
       id={ext.id}
-      title={ext.title}
+      title={courseText(ext.title)}
       description={text.description}
       note={!on ? text.offNote : undefined}
       checked={on}
@@ -119,7 +121,7 @@ export const ExtensionsPage = () => {
               title="Turns half of the extensions off and restarts, again and again, until the one causing a problem is found"
               onClick={() => void beginBisect(win)}
             >
-              Find a problem extension
+              {courseText("Find a problem extension")}
             </button>
           )}
           <button
@@ -127,7 +129,7 @@ export const ExtensionsPage = () => {
             className="vault-btn vault-btn--sm"
             onClick={() => restoreExtensionDefaults(win)}
           >
-            Restore defaults
+            {courseText("Restore defaults")}
           </button>
         </>
       }
@@ -138,13 +140,13 @@ export const ExtensionsPage = () => {
           Changes apply after Restart normally.
         </p>
       )}
-      <Group label="Built-in">
+      <Group label={courseText("Built-in")}>
         {BUILTIN_EXTENSIONS.filter((e) => e.kind === "builtin").map((e) => (
           <ExtensionRow key={e.id} ext={e} />
         ))}
         <Row
           id="history-record"
-          title="File history"
+          title={courseText("File history")}
           description="Save versions of each drawing in the vault. Independent of the History panel switch."
           note="A vault can override this on the History page."
           checked={history}
@@ -152,16 +154,16 @@ export const ExtensionsPage = () => {
         />
         <Row
           id="thumbnails"
-          title="Thumbnails"
+          title={courseText("Thumbnails")}
           description="Drawing previews on the home screen, in search, the palette and the gallery."
           checked={thumbnails}
           onChange={setThumbnails}
         />
       </Group>
-      <Group label="Optional">
+      <Group label={courseText("Optional")}>
         <Row
           id="gallery"
-          title="Gallery"
+          title={courseText("Gallery")}
           description="A grid of drawing thumbnails for a folder. Loads only when opened."
           note={
             !galleryOn ? "Off: no Gallery button, commands or code." : undefined
@@ -179,7 +181,7 @@ export const ExtensionsPage = () => {
           <ExtensionRow key={e.id} ext={e} />
         ))}
       </Group>
-      <Group label="Core services">
+      <Group label={courseText("Core services")}>
         <li
           className="vault-extensions__item"
           data-testid="extension-row-index"

@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 
 import { updatePageSetup } from "@excalidraw/excalidraw/data/pageSetup";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import { usePageSetup } from "../../page/usePageSetup";
 import {
   getDefaultPageSetup,
@@ -89,7 +91,7 @@ export const PageSetupDialog = ({ onClose }: Props) => {
           />
         </div>
         <div className="page-dialog__row">
-          <span className="page-dialog__label">Layout</span>
+          <span className="page-dialog__label">{courseText("Layout")}</span>
           <Segmented
             options={LAYOUT_OPTIONS}
             value={shown.layout}
@@ -108,7 +110,9 @@ export const PageSetupDialog = ({ onClose }: Props) => {
           />
         </div>
         <div className="page-dialog__row">
-          <span className="page-dialog__label">Orientation</span>
+          <span className="page-dialog__label">
+            {courseText("Orientation")}
+          </span>
           <Segmented
             options={ORIENTATION_OPTIONS}
             value={shown.orientation}

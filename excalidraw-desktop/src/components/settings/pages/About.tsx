@@ -1,3 +1,4 @@
+import { courseText } from "../../../localization/courseLanguage";
 import { APP_VERSION } from "../../../appVersion";
 import { ABOUT_LINKS, ABOUT_PRIMARY } from "../../../help/aboutLinks";
 import { getAppCommandRunner } from "../../../commands/appRunner";
@@ -13,11 +14,12 @@ const AboutPage = () => (
       vault<span className="vault-about__accent">draw</span>
     </h3>
     <p className="vault-about__version" data-testid="about-version">
-      Version {APP_VERSION}
+      {courseText("Version")} {APP_VERSION}
     </p>
     <p className="vault-about__desc">
-      An offline vault for your drawings: plain files on your disk, fast and
-      keyboard-driven.
+      {courseText(
+        "An offline vault for your drawings: plain files on your disk, fast and keyboard-driven.",
+      )}
     </p>
     <button
       type="button"

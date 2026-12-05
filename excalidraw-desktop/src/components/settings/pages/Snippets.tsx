@@ -1,5 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import {
   getSnippetsState,
   openSnippetsDir,
@@ -62,7 +64,7 @@ export const SnippetsSetting = () => {
             }
           >
             <IconFolder />
-            <span>Open folder</span>
+            <span>{courseText("Open folder")}</span>
           </button>
           <button
             type="button"
@@ -74,7 +76,7 @@ export const SnippetsSetting = () => {
             }
           >
             <IconRefresh />
-            <span>Reload</span>
+            <span>{courseText("Reload")}</span>
           </button>
         </span>
       }

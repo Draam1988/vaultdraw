@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { courseText, isRussianCourse } from "../../localization/courseLanguage";
+
 import { EXTENSION_FIELDS } from "../../extensionSwitches/registry";
 import { getSettingsStatus } from "../../vault/settingsSync";
 import {
@@ -13,22 +15,23 @@ import { SETUP_EXTRAS } from "./Extras";
 
 import type { StepProps, VaultChoice } from "../types";
 
-const on = (v: boolean) => (v ? "on" : "off");
+const on = (v: boolean) =>
+  isRussianCourse ? courseText(v ? "On" : "Off") : v ? "on" : "off";
 
 export const vaultSummary = (c: VaultChoice): string => {
   switch (c.kind) {
     case "keep":
-      return "The open vault stays";
+      return courseText("The open vault stays");
     case "recent":
       return c.path;
     case "open":
-      return "You pick a folder next";
+      return courseText("You pick a folder next");
     case "create":
-      return "You create a new vault next";
+      return courseText("You create a new vault next");
     case "obsidian":
-      return "You pick your Obsidian vault next";
+      return courseText("You pick your Obsidian vault next");
     default:
-      return "Decided later";
+      return courseText("Decided later");
   }
 };
 
@@ -46,32 +49,44 @@ export const Done = ({ env }: StepProps) => {
   const rows: [string, string][] = [
     [
       "Look",
-      `${
+      `${courseText(
         prefs.theme === "system"
           ? "Follow system"
           : prefs.theme === "dark"
           ? "Dark"
-          : "Light"
-      }, ${prefs.colorTheme}`,
+          : "Light",
+      )}, ${prefs.colorTheme}`,
     ],
     [
       "Notes",
-      `Vim keys ${on(prefs.notesVim)}, Markdown mode ${on(
-        prefs.markdownTyping,
-      )}`,
+      isRussianCourse
+        ? `Клавиши Vim — ${on(prefs.notesVim)}, Markdown — ${on(
+            prefs.markdownTyping,
+          )}`
+        : `Vim keys ${on(prefs.notesVim)}, Markdown mode ${on(
+            prefs.markdownTyping,
+          )}`,
     ],
     [
       "Saving",
-      `${save?.label ?? `${prefs.autosaveDelayMs} ms`}, ${(
-        lines?.label ?? "custom"
-      ).toLowerCase()} lines`,
+      isRussianCourse
+        ? `${save?.label ?? `${prefs.autosaveDelayMs} мс`}, линии: ${(
+            lines?.label ?? "свой стиль"
+          ).toLowerCase()}`
+        : `${save?.label ?? `${prefs.autosaveDelayMs} ms`}, ${(
+            lines?.label ?? "custom"
+          ).toLowerCase()} lines`,
     ],
-    ["Internet", isOffline(prefs) ? "Offline mode" : "Online"],
+    ["Internet", courseText(isOffline(prefs) ? "Offline mode" : "Online")],
     [
       "Extras",
-      `${extrasOn} of ${SETUP_EXTRAS.length} on, AI assistant ${on(
-        prefs.aiEnabled,
-      )}`,
+      isRussianCourse
+        ? `${extrasOn} из ${SETUP_EXTRAS.length} включено, ИИ-помощник — ${on(
+            prefs.aiEnabled,
+          )}`
+        : `${extrasOn} of ${SETUP_EXTRAS.length} on, AI assistant ${on(
+            prefs.aiEnabled,
+          )}`,
     ],
     ["Vault", vaultSummary(env.vaultChoice)],
   ];
@@ -81,15 +96,18 @@ export const Done = ({ env }: StepProps) => {
       <dl className="vault-setup__summary" data-testid="setup-summary">
         {rows.map(([k, v]) => (
           <div key={k}>
-            <dt>{k}</dt>
+            <dt>{courseText(k)}</dt>
             <dd>{v}</dd>
           </div>
         ))}
       </dl>
       <p className="vault-setup__note">
-        Your choices are saved in <code>{path}</code>. You can change all of
-        this in Settings or by editing that file. <em>Run setup again</em> in
-        the command palette brings this back.
+        {courseText("Your choices are saved in")} <code>{path}</code>
+        {courseText(
+          ". You can change all of this in Settings or by editing that file.",
+        )}{" "}
+        <em>{courseText("Run setup again")}</em>{" "}
+        {courseText("in the command palette brings this back.")}
       </p>
     </>
   );

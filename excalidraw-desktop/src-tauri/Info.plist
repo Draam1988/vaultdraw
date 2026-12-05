@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Запись голосовых заметок на доске. / Record voice notes on the board.</string>
   <!-- Merged into the app's Info.plist by the Tauri bundler. Registers the vaultdraw:// scheme
        with Launch Services; links reach the app as an Apple Event (RunEvent::Opened). -->
   <key>CFBundleURLTypes</key>

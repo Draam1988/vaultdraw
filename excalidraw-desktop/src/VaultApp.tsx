@@ -9,6 +9,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { courseText } from "./localization/courseLanguage";
+
 import { showUnsavedMark, tabStatusFor } from "./tabs/unsavedMark";
 import { writeNewDrawing } from "./vault/writeNewDrawing";
 import { fileKind, drawingStem } from "./vault/fileKind";
@@ -33,6 +35,7 @@ import { openVaultAtPath } from "./control/vaultOpen";
 import { canAddVaultLibrary, importLibrary } from "./control/libraryImport";
 import { probeExists } from "./tabs/missingWatcher";
 import { getCommand, isBuiltinCommand } from "./commands/commands";
+import { TAB_COMMAND_IDS } from "./commands/tabCommands";
 import { isLinkCommand } from "./commands/linkCommands";
 import { LinkPromptHost, LinkRequestHost } from "./control/linkRequests";
 import { useControlBridge } from "./control/useControlBridge";
@@ -117,10 +120,14 @@ import {
   folderChain,
   resolveNewDrawingParent,
 } from "./vault/newDrawing";
-import { commitCanvasTextEdit } from "./commands/context";
+import { commitCanvasTextEdit, isTextEditingTarget } from "./commands/context";
+import { defineContextKey } from "./commands/contextKeys";
 import { ActivityBar } from "./activityBar/ActivityBar";
 import { FocusChip } from "./layout/FocusChip";
-import { LAYOUT_COMMAND_IDS } from "./layout/layoutCommands";
+import {
+  LAYOUT_COMMAND_IDS,
+  LECTURE_CONTEXT_KEY,
+} from "./layout/layoutCommands";
 import { useActivityBarShown } from "./activityBar/activityBarRegistry";
 import {
   getRegisteredHandler,
@@ -346,6 +353,27 @@ export interface VaultAppProps {
   thumbnails?: ThumbnailStore | null;
 }
 
+const PRESENTATION_COMMANDS = new Set<string>([
+  LAYOUT_COMMAND_IDS.exitLecture,
+  TAB_COMMAND_IDS.next,
+  TAB_COMMAND_IDS.prev,
+  TAB_COMMAND_IDS.mruNext,
+  TAB_COMMAND_IDS.mruPrev,
+  TAB_COMMAND_IDS.goTo1,
+  TAB_COMMAND_IDS.goTo2,
+  TAB_COMMAND_IDS.goTo3,
+  TAB_COMMAND_IDS.goTo4,
+  TAB_COMMAND_IDS.goTo5,
+  TAB_COMMAND_IDS.goTo6,
+  TAB_COMMAND_IDS.goTo7,
+  TAB_COMMAND_IDS.goTo8,
+  TAB_COMMAND_IDS.goToLast,
+  TAB_COMMAND_IDS.showAll,
+  TAB_COMMAND_IDS.focusStrip,
+]);
+const allowPresentationCommand = (id: string): boolean =>
+  PRESENTATION_COMMANDS.has(id);
+
 export const VaultApp = ({
   ownerDocument: propDoc,
   ownerWindow: propWin,
@@ -435,6 +463,32 @@ export const VaultApp = ({
 
   const [vault, setVault] = useState<VaultInfo | null>(initialVault);
   const vaultHandle = vault?.handle;
+  const [presentedVault, setPresentedVault] = useState<string | null>(null);
+  const presenting = presentedVault !== null && presentedVault === vaultHandle;
+  useEffect(() => {
+    if (!presenting || !win) {
+      return;
+    }
+    const releaseLectureContext = defineContextKey(
+      LECTURE_CONTEXT_KEY,
+      () => true,
+    );
+    // WebKit can treat Backspace as browser history navigation while the
+    // canvas is read-only. Let the open-tabs filter still edit its text.
+    const preventHistory = (event: KeyboardEvent) => {
+      if (
+        event.key === "Backspace" &&
+        !isTextEditingTarget(win.document.activeElement)
+      ) {
+        event.preventDefault();
+      }
+    };
+    win.addEventListener("keydown", preventHistory, true);
+    return () => {
+      win.removeEventListener("keydown", preventHistory, true);
+      releaseLectureContext();
+    };
+  }, [presenting, win]);
   useEffect(() => {
     if (vault) {
       appEvents.emit("vault.opened", { name: vault.name });
@@ -2847,7 +2901,7 @@ export const VaultApp = ({
     (message) => toastStore.push({ message }),
   );
   layoutRef.current = layout;
-  const navigatorHidden = !layout.shown.navigator;
+  const navigatorHidden = presenting || !layout.shown.navigator;
   // Narrow window: the file list is an overlay; Esc or opening a file closes it.
   const navigatorOverlay = layout.narrow && !navigatorHidden;
   // The document id, not the path: a rename keeps the id, so it does not count as opening a file.
@@ -3016,11 +3070,24 @@ export const VaultApp = ({
       vault?.readOnly && idle ? () => void handleRetryWritable() : undefined,
   });
   const commandRunner = useCommandDispatcher(doc, win, {
-    handlers: commandHandlers,
+    handlers: {
+      ...commandHandlers,
+      [LAYOUT_COMMAND_IDS.presentLecture]: () => {
+        if (vaultHandle && activeDoc && idle && !mainCovered) {
+          commitCanvasTextEdit(doc);
+          focusCanvas();
+          setPresentedVault(vaultHandle);
+        }
+      },
+      [LAYOUT_COMMAND_IDS.exitLecture]: presenting
+        ? () => setPresentedVault(null)
+        : undefined,
+    },
+    allowCommand: presenting ? allowPresentationCommand : undefined,
     app: {
       vaultOpen: vault !== null,
       drawingOpen: activeDoc != null,
-      writable: !vault?.readOnly,
+      writable: !vault?.readOnly && !presenting,
     },
   });
   runnerRef.current = commandRunner;
@@ -3638,19 +3705,26 @@ export const VaultApp = ({
 
   openDrawingRef.current = handleOpenDrawing;
   const editorLoading = isBusy || isClosing || docHook.loading;
+  const drawingReadOnly =
+    vault.readOnly ||
+    activeFileReadOnly ||
+    (activeDoc !== null && fileKind(activeDoc.path) === "excalidrawMd");
+  const showHeader =
+    !presenting &&
+    (layout.shown.header ||
+      !!saveError ||
+      saveStatus === "conflict" ||
+      saveStatus === "error");
 
   const shell = (
     <div
       ref={setRootNode}
       className={`vault-app ${isClosing ? "vault-app--closing" : ""} ${
-        layout.shown.footer ? "" : "vault-app--no-footer"
+        !presenting && layout.shown.footer ? "" : "vault-app--no-footer"
       }`}
     >
-      {/* A save problem keeps the header: it is where the user is told. */}
-      {layout.shown.header ||
-      !!saveError ||
-      saveStatus === "conflict" ||
-      saveStatus === "error" ? (
+      {/* Outside presentation, a save problem keeps the header visible. */}
+      {showHeader ? (
         <VaultHeader
           vault={vault}
           activePath={activeDoc?.path ?? null}
@@ -3666,6 +3740,11 @@ export const VaultApp = ({
           onOpenConflict={() => setShowConflictDialog(true)}
           onOpenRecovery={() => setShowRecoveryDialog(true)}
           onSave={handleExplicitSave}
+          onPresentLecture={
+            activeDoc && idle && !mainCovered
+              ? () => void runCommand(LAYOUT_COMMAND_IDS.presentLecture)
+              : undefined
+          }
           onToggleHistory={ext.history ? toggleHistory : undefined}
           onRetryWritable={
             repository.retryVault ? handleRetryWritable : undefined
@@ -3677,13 +3756,13 @@ export const VaultApp = ({
         // title bar and carries the window buttons (hunter B-4).
         <div className="vault-titlebar-strip" data-tauri-drag-region>
           {/* Offline mode keeps an indicator with the header hidden (hunter B-4). */}
-          <OfflineBadge />
+          {!presenting && <OfflineBadge />}
           {isCustomChrome(win) && <WindowControls />}
         </div>
       )}
 
       <div className="vault-main">
-        {layout.shown.activity_bar && (
+        {!presenting && layout.shown.activity_bar && (
           <ActivityBar
             run={runCommand}
             isAvailable={isCommandAvailable}
@@ -3696,18 +3775,20 @@ export const VaultApp = ({
           />
         )}
         <div className="vault-editor-pane">
-          {layout.shown.tab_strip && tabs.stripProps && (
+          {(presenting || layout.shown.tab_strip) && tabs.stripProps && (
             <TabStrip
               {...tabs.stripProps}
               activeStatus={tabStatusFor(saveStatus, prefsNow.autosaveDelayMs)}
+              navigationOnly={presenting}
             />
           )}
           <div
             className={`vault-editor-body ${
               mainCovered ? "vault-editor-body--covered" : ""
             }`}
+            inert={presenting && !activeDoc}
           >
-            {visibleProblem && (
+            {!presenting && visibleProblem && (
               <Banner
                 kind="warning"
                 className="vault-settings-alert"
@@ -3717,9 +3798,10 @@ export const VaultApp = ({
                 dismissLabel="Dismiss settings problem"
               />
             )}
-            <SafeStartBanner />
-            <BisectBanner win={win} />
-            {activeDoc &&
+            {!presenting && <SafeStartBanner />}
+            {!presenting && <BisectBanner win={win} />}
+            {!presenting &&
+              activeDoc &&
               fileKind(activeDoc.path) === "excalidrawMd" &&
               dismissedMdBanner !== activeDoc.path && (
                 <Banner
@@ -3730,7 +3812,8 @@ export const VaultApp = ({
                   message="Obsidian Excalidraw drawing: shown read-only so the plugin's file stays intact. Use Save a copy to edit it as a .excalidraw drawing."
                 />
               )}
-            {activeDoc &&
+            {!presenting &&
+              activeDoc &&
               activeFileReadOnly &&
               fileKind(activeDoc.path) !== "excalidrawMd" &&
               dismissedReadOnlyBanner !== activeDoc.path && (
@@ -3745,7 +3828,7 @@ export const VaultApp = ({
                       : ""
                   } to edit, or save a copy.`}
                   action={{
-                    label: "Save a copy",
+                    label: courseText("Save a copy"),
                     testId: "read-only-save-copy",
                     onClick: () =>
                       void handleExportDrawing(activeDoc.path, "copy"),
@@ -3760,11 +3843,7 @@ export const VaultApp = ({
                 // the document hook flushes again before it is replaced.
                 inert={mainCovered}
                 className={`vault-editor-container ${
-                  vault.readOnly ||
-                  activeFileReadOnly ||
-                  fileKind(activeDoc.path) === "excalidrawMd"
-                    ? "vault-editor-container--readonly"
-                    : ""
+                  drawingReadOnly ? "vault-editor-container--readonly" : ""
                 } ${editorLoading ? "vault-editor-container--busy" : ""}`}
               >
                 <EditorComponent
@@ -3776,18 +3855,16 @@ export const VaultApp = ({
                   onChange={changeDoc}
                   onExport={exportEditorFile}
                   loading={editorLoading}
+                  presenting={presenting}
+                  canAddPresentationSticker={
+                    !drawingReadOnly &&
+                    saveStatus !== "conflict" &&
+                    saveStatus !== "error"
+                  }
                   readOnly={
-                    vault.readOnly ||
-                    activeFileReadOnly ||
-                    fileKind(activeDoc.path) === "excalidrawMd" ||
-                    isClosing ||
-                    mainCovered
+                    presenting || drawingReadOnly || isClosing || mainCovered
                   }
-                  documentReadOnly={
-                    vault.readOnly ||
-                    activeFileReadOnly ||
-                    fileKind(activeDoc.path) === "excalidrawMd"
-                  }
+                  documentReadOnly={presenting || drawingReadOnly}
                   disabled={isClosing || mainCovered}
                   theme={appTheme}
                   onThemeChange={handleCanvasThemeChange}
@@ -3849,7 +3926,7 @@ export const VaultApp = ({
                 </DeferredHome>
               </ActiveTabGate>
             )}
-            {pluginOverlayOpen && (
+            {!presenting && pluginOverlayOpen && (
               <Suspense fallback={null}>
                 <FolderProvider
                   value={{
@@ -3873,13 +3950,13 @@ export const VaultApp = ({
           document={activeDoc}
           flush={flushHistory}
           ownerDocument={doc}
-          interfaceOn={ext.history}
+          interfaceOn={!presenting && ext.history}
           status={saveStatus}
           onOpenDrawing={openFromHistory}
           theme={appTheme}
           onSaveFile={exportEditorFile}
         />
-        {pluginsStarted && (
+        {!presenting && pluginsStarted && (
           <Suspense fallback={null}>
             <PluginPanels narrow={layout.narrow} />
           </Suspense>
@@ -3982,12 +4059,12 @@ export const VaultApp = ({
           }
         />
       </div>
-      {pluginsStarted && win && layout.shown.status_bar && (
+      {!presenting && pluginsStarted && win && layout.shown.status_bar && (
         <Suspense fallback={null}>
           <PluginStatusBar win={win} />
         </Suspense>
       )}
-      {layout.focusActive && prefsNow.focusHint && (
+      {!presenting && layout.focusActive && prefsNow.focusHint && (
         <FocusChip
           win={win}
           onExit={() => void runCommand(LAYOUT_COMMAND_IDS.exitFocus)}
@@ -4191,7 +4268,7 @@ export const VaultApp = ({
 
       {showCloseDiscardConfirm && (
         <ConfirmModal
-          title="Unsaved changes"
+          title={courseText("Unsaved changes")}
           message={`Vaultdraw could not save ${
             unsavedWhat.length > 0
               ? unsavedWhat.join(", ")
@@ -4205,7 +4282,7 @@ export const VaultApp = ({
             activeDoc && activeFileReadOnly
               ? [
                   {
-                    label: "Save a copy…",
+                    label: courseText("Save a copy…"),
                     onChoose: () =>
                       void handleExportDrawing(activeDoc.path, "copy"),
                   },

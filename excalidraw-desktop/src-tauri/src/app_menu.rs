@@ -16,20 +16,24 @@ pub const RUN_COMMAND_EVENT: &str = "vault-run-command";
 
 /// Help menu, in order; `None` is a separator. Command ids are in
 /// `src/help/helpCommands.ts`.
-const HELP_ITEMS: &[Option<(&str, &str)>] = &[
-    Some(("help.website", "Website")),
-    Some(("help.docs", "Documentation")),
-    Some(("help.keyboard", "Keyboard Shortcuts")),
+const HELP_ITEMS: &[Option<(&str, &str, &str)>] = &[
+    Some(("help.website", "Website", "Сайт")),
+    Some(("help.docs", "Documentation", "Документация")),
+    Some(("help.keyboard", "Keyboard Shortcuts", "Горячие клавиши")),
     None,
-    Some(("help.reportBug", "Report a Bug\u{2026}")),
-    Some(("help.requestFeature", "Request a Feature\u{2026}")),
+    Some(("help.reportBug", "Report a Bug\u{2026}", "Сообщить об ошибке…")),
+    Some(("help.requestFeature", "Request a Feature\u{2026}", "Предложить функцию…")),
     None,
-    Some(("help.whatsNew", "What's New")),
-    Some(("help.checkUpdates", "Check for Updates\u{2026}")),
+    Some(("help.whatsNew", "What's New", "Что нового")),
+    Some(("help.checkUpdates", "Check for Updates\u{2026}", "Проверить обновления…")),
     None,
-    Some(("help.source", "Source Code")),
-    Some(("help.license", "License and Credits")),
+    Some(("help.source", "Source Code", "Исходный код")),
+    Some(("help.license", "License and Credits", "Лицензия и авторы")),
 ];
+
+fn menu_label<R: Runtime>(app: &AppHandle<R>, english: &'static str, russian: &'static str) -> &'static str {
+    if app.config().identifier == "app.vaultdraw.course" { russian } else { english }
+}
 
 #[derive(Debug, PartialEq, Eq)]
 enum MenuAction {
@@ -50,12 +54,12 @@ fn action_for(id: &str) -> Option<MenuAction> {
 
 fn help_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Submenu<R>> {
     // HELP_SUBMENU_ID makes Tauri register it as the macOS Help menu (search field, placement).
-    let help = Submenu::with_id(app, tauri::menu::HELP_SUBMENU_ID, "Help", true)?;
+    let help = Submenu::with_id(app, tauri::menu::HELP_SUBMENU_ID, menu_label(app, "Help", "Справка"), true)?;
     for item in HELP_ITEMS {
         match item {
-            Some((command, title)) => {
+            Some((command, title, russian)) => {
                 let id = format!("{HELP_ITEM_PREFIX}{command}");
-                help.append(&MenuItem::with_id(app, id, *title, true, None::<&str>)?)?;
+                help.append(&MenuItem::with_id(app, id, menu_label(app, title, russian), true, None::<&str>)?)?;
             }
             None => help.append(&PredefinedMenuItem::separator(app)?)?,
         }
@@ -65,11 +69,12 @@ fn help_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Submenu<R>> {
 
 pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let name = app.package_info().name.clone();
-    let close_tab = MenuItem::with_id(app, CLOSE_TAB_ID, "Close Tab", true, Some("CmdOrCtrl+W"))?;
+    let label = |english, russian| menu_label(app, english, russian);
+    let close_tab = MenuItem::with_id(app, CLOSE_TAB_ID, label("Close Tab", "Закрыть вкладку"), true, Some("CmdOrCtrl+W"))?;
     let close_window = MenuItem::with_id(
         app,
         CLOSE_WINDOW_ID,
-        "Close Window",
+        label("Close Window", "Закрыть окно"),
         true,
         Some("CmdOrCtrl+Shift+W"),
     )?;
@@ -93,10 +98,10 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
                     &PredefinedMenuItem::quit(app, None)?,
                 ],
             )?,
-            &Submenu::with_items(app, "File", true, &[&close_tab, &close_window])?,
+            &Submenu::with_items(app, label("File", "Файл"), true, &[&close_tab, &close_window])?,
             &Submenu::with_items(
                 app,
-                "Edit",
+                label("Edit", "Правка"),
                 true,
                 &[
                     &PredefinedMenuItem::undo(app, None)?,
@@ -110,13 +115,13 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             )?,
             &Submenu::with_items(
                 app,
-                "View",
+                label("View", "Вид"),
                 true,
                 &[&PredefinedMenuItem::fullscreen(app, None)?],
             )?,
             &Submenu::with_items(
                 app,
-                "Window",
+                label("Window", "Окно"),
                 true,
                 &[
                     &PredefinedMenuItem::minimize(app, None)?,
@@ -159,7 +164,7 @@ mod tests {
     fn help_items_are_help_commands() {
         let n = HELP_ITEMS.iter().flatten().count();
         assert_eq!(n, 9);
-        assert!(HELP_ITEMS.iter().flatten().all(|(c, _)| c.starts_with("help.")));
+        assert!(HELP_ITEMS.iter().flatten().all(|(c, _, _)| c.starts_with("help.")));
     }
 
     #[test]

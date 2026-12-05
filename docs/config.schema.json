@@ -1086,7 +1086,8 @@
               "enum": [
                 "sharp",
                 "round",
-                "elbow"
+                "elbow",
+                "freehand"
               ]
             },
             "start_arrowhead": {

@@ -1,10 +1,12 @@
+import { useRef, type KeyboardEvent } from "react";
+
+import { courseText } from "../../../localization/courseLanguage";
 /**
  * Settings > Tools: one page for every drawing tool. A row of tool tabs
  * (like the editor's toolbar) picks the section; one section is shown at a
  * time: a styled tool's default style, the saved pens, or the laser.
  * A dot on a tab marks a tool whose settings differ from the defaults.
  */
-import { useRef, type KeyboardEvent } from "react";
 
 import {
   isStyledTool,
@@ -94,12 +96,12 @@ const ToolTabs = ({
       ref={listRef}
       className="vault-tools-tabs"
       role="tablist"
-      aria-label="Tools"
+      aria-label={courseText("Tools")}
       onKeyDown={handleKeyDown}
     >
       {sections.map((s) => {
         const active = s === section;
-        const label = TOOLS_SECTION_LABELS[s];
+        const label = courseText(TOOLS_SECTION_LABELS[s]);
         return (
           <button
             key={s}

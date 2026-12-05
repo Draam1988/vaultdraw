@@ -1,13 +1,3 @@
-/**
- * A note tab: the reading view (sanitised HTML with Obsidian's syntax) and,
- * on demand, the CodeMirror editor. The tab kind's view chunk (see
- * register.ts); the editor, the Vim keys and MathJax are chunks of their own
- * that load only when used.
- *
- * Saving goes only through `writeNote` with the revision the text was read
- * at, so a change made outside the app is never overwritten without the
- * user's say (NoteSaver).
- */
 import {
   Component,
   type ErrorInfo,
@@ -20,6 +10,18 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+
+import { courseText } from "../localization/courseLanguage";
+/**
+ * A note tab: the reading view (sanitised HTML with Obsidian's syntax) and,
+ * on demand, the CodeMirror editor. The tab kind's view chunk (see
+ * register.ts); the editor, the Vim keys and MathJax are chunks of their own
+ * that load only when used.
+ *
+ * Saving goes only through `writeNote` with the revision the text was read
+ * at, so a change made outside the app is never overwritten without the
+ * user's say (NoteSaver).
+ */
 
 import { count } from "../../../sdk/api/shared/plural";
 
@@ -747,17 +749,19 @@ const NoteViewInner = ({
           type="button"
           className="note-toggle"
           aria-pressed={mode === "editing"}
-          aria-label={mode === "editing" ? "Show reading view" : "Edit note"}
+          aria-label={
+            mode === "editing" ? "Show reading view" : courseText("Edit note")
+          }
           onClick={toggleEdit}
         >
-          {mode === "editing" ? "Reading view" : "Edit"}
+          {mode === "editing" ? courseText("Reading view") : courseText("Edit")}
         </button>
       </header>
       {status.s === "conflict" && (
         <div className="note-banner" role="alert">
           <span>This note changed on disk. Your edits were not saved.</span>
           <button type="button" onClick={() => void load()}>
-            Reload from disk
+            {courseText("Reload from disk")}
           </button>
           <button type="button" onClick={() => void keepMine()}>
             Keep mine
@@ -806,7 +810,7 @@ const NoteViewInner = ({
           )}
           <div className="note-body" dangerouslySetInnerHTML={bodyHtml} />
           {doc && doc.tags.length > 0 && (
-            <footer className="note-tags" aria-label="Tags">
+            <footer className="note-tags" aria-label={courseText("Tags")}>
               {doc.tags.map((t) => (
                 <span key={t} className="note-tag" data-tag={t}>
                   #{t}

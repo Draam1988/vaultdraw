@@ -2426,6 +2426,14 @@ export const roundArrowIcon = createIcon(
   tablerIconProps,
 );
 
+export const freehandArrowIcon = createIcon(
+  <g>
+    <path d="M3 18c3-7 6-7 9-4s5 3 9-7" />
+    <path d="M16 8l5-1 1 5" />
+  </g>,
+  tablerIconProps,
+);
+
 export const collapseDownIcon = createIcon(
   <g>
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />

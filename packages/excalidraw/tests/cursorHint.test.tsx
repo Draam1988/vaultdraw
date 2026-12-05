@@ -49,6 +49,11 @@ describe("cursor hint", () => {
 
     pressKey(KEYS.A);
 
+    expect(h.state.currentItemArrowType).toBe(ARROW_TYPE.freehand);
+    expect(getCursorHint()).not.toBeNull();
+
+    pressKey(KEYS.A);
+
     expect(h.state.currentItemArrowType).toBe(ARROW_TYPE.sharp);
     expect(getCursorHint()).not.toBeNull();
 

@@ -51,3 +51,22 @@ if (plan.kind === "universal") {
 }
 chmodSync(out, 0o755);
 console.log(`vaultdraw CLI -> ${out}`);
+
+if (triple.endsWith("apple-darwin")) {
+  const buildSpeech = (target) => {
+    const arch = target.startsWith("aarch64") ? "arm64" : "x86_64";
+    const binary = join(outDir, `vaultdraw-speech-${target}`);
+    execFileSync("xcrun", [
+      "swiftc", "-parse-as-library", "-O", "-target", `${arch}-apple-macos13.0`,
+      join(tauriDir, "VoiceNotes.swift"), "-o", binary,
+    ], { stdio: "inherit" });
+    return binary;
+  };
+  if (plan.kind === "universal") {
+    execFileSync("lipo", [
+      "-create", ...plan.slices.map(buildSpeech), "-output", join(outDir, `vaultdraw-speech-${triple}`),
+    ], { stdio: "inherit" });
+  } else {
+    buildSpeech(triple);
+  }
+}

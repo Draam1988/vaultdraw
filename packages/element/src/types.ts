@@ -392,6 +392,7 @@ export type ExcalidrawArrowElement = ExcalidrawLinearElement &
   Readonly<{
     type: "arrow";
     elbowed: boolean;
+    freehand?: true;
   }>;
 
 export type ExcalidrawElbowArrowElement = Merge<

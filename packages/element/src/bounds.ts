@@ -36,6 +36,7 @@ import {
   isBoundToContainer,
   isFrameLikeElement,
   isFreeDrawElement,
+  isFreehandArrow,
   isLinearElement,
   isLineElement,
   isTextElement,
@@ -827,6 +828,11 @@ export const getArrowheadPoints = (
         : [0, 0];
 
     length = Math.hypot(cx - px, cy - py);
+    // A freehand stroke samples densely, so its last segment alone would
+    // shrink the head to a dot.
+    if (isFreehandArrow(element)) {
+      length = Math.max(length, element.width, element.height);
+    }
   }
 
   // Scale down the arrowhead until we hit a certain size so that it doesn't look weird.

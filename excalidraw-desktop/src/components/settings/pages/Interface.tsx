@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { DEFAULT_ZOOM, clampZoom } from "../../../vault/zoom";
 import {
   MAX_NOTICE_SECONDS,
@@ -49,7 +51,7 @@ const ZoomSetting = () => {
           max={MAX_ZOOM}
           step="5"
           value={zoom}
-          aria-label="Interface zoom"
+          aria-label={courseText("Interface zoom")}
           onChange={(e) => setZoom(clampZoom(Number(e.target.value)))}
         />
         <span className="vault-setting-readout" aria-live="polite">
@@ -72,7 +74,7 @@ const FontSizeSetting = () => {
       }
     >
       <Stepper
-        label="Interface font size"
+        label={courseText("Interface font size")}
         unit="px"
         min={MIN_UI_FONT_SIZE}
         max={MAX_UI_FONT_SIZE}
@@ -87,10 +89,10 @@ const FontSizeSetting = () => {
 /** Choices offered before typing a font name ("" = the default UI font). */
 export const FONT_FAMILY_CHOICES: readonly { value: string; label: string }[] =
   [
-    { value: "", label: "Default (Assistant)" },
-    { value: "system-ui", label: "System font" },
-    { value: "ui-serif", label: "Serif" },
-    { value: "ui-monospace", label: "Monospace" },
+    { value: "", label: courseText("Default (Assistant)") },
+    { value: "system-ui", label: courseText("System font") },
+    { value: "ui-serif", label: courseText("Serif") },
+    { value: "ui-monospace", label: courseText("Monospace") },
   ];
 const OTHER_FONT = "__other__";
 
@@ -126,7 +128,7 @@ const FontFamilySetting = () => {
       <div className="vault-setting-inline">
         <select
           className="vault-input"
-          aria-label="Interface font"
+          aria-label={courseText("Interface font")}
           value={showInput ? OTHER_FONT : family}
           onChange={(e) => {
             if (e.target.value === OTHER_FONT) {
@@ -143,13 +145,13 @@ const FontFamilySetting = () => {
               {c.label}
             </option>
           ))}
-          <option value={OTHER_FONT}>Other font…</option>
+          <option value={OTHER_FONT}>{courseText("Other font…")}</option>
         </select>
         {showInput && (
           <input
             className="vault-input"
-            aria-label="Font name"
-            placeholder="Font name, e.g. Inter"
+            aria-label={courseText("Font name")}
+            placeholder={courseText("Font name, e.g. Inter")}
             spellCheck={false}
             maxLength={MAX_UI_FONT_FAMILY_LENGTH}
             value={draft ?? (preset ? "" : family)}
@@ -195,7 +197,7 @@ const HomePageSetting = () => {
     <SettingRow id="home-page">
       <select
         className="vault-input"
-        aria-label="Start page"
+        aria-label={courseText("Start page")}
         value={mode}
         onChange={(e) =>
           updatePreferences({ homePage: e.target.value as HomePage })
@@ -216,7 +218,7 @@ const NoticeSecondsSetting = () => {
   return (
     <SettingRow id="notice-seconds">
       <Stepper
-        label="Error notice time"
+        label={courseText("Error notice time")}
         unit="s"
         min={MIN_NOTICE_SECONDS}
         max={MAX_NOTICE_SECONDS}
@@ -247,7 +249,7 @@ const ActivityBarSetting = () => (
       <Switch
         id="vault-activity-bar"
         checked={value}
-        label="Activity bar"
+        label={courseText("Activity bar")}
         onChange={onChange}
       />
     )}
@@ -259,7 +261,7 @@ const SortOrderSetting = () => (
     {(value, onChange) => (
       <select
         className="vault-input"
-        aria-label="Navigator sort order"
+        aria-label={courseText("Navigator sort order")}
         value={value}
         onChange={(e) => onChange(e.target.value as SortOrder)}
       >

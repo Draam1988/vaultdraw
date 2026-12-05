@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { checkKeyLabel, sameKeySequence } from "../../../commands/keySettings";
 import { updatePreferences } from "../../../vault/preferences";
 import { useSettingsOptional } from "../SettingsContext";
@@ -128,7 +130,7 @@ export const KeyLabels = ({
         <input
           className="vault-input vault-input--compact"
           placeholder="<leader> f"
-          aria-label="Key sequence"
+          aria-label={courseText("Key sequence")}
           value={sequence}
           onChange={(e) => setSequence(e.target.value)}
           spellCheck={false}
@@ -145,7 +147,7 @@ export const KeyLabels = ({
           autoComplete="off"
         />
         <button type="button" className="vault-btn vault-btn--sm" onClick={add}>
-          Add name
+          {courseText("Add name")}
         </button>
       </div>
       {error && (

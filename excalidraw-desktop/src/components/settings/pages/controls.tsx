@@ -1,5 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { IconChevronDown, IconReveal } from "../../Icons";
 import { stepValue, typedValue, type StepRange } from "../stepper";
 
@@ -34,7 +36,7 @@ export const Segmented = <T extends string | number>({
         }`}
         onClick={() => onChange(o.val)}
       >
-        {o.label}
+        {courseText(o.label)}
       </button>
     ))}
   </div>
@@ -213,7 +215,7 @@ export const RevealPath = ({
         onClick={onReveal}
       >
         <IconReveal />
-        <span>Reveal</span>
+        <span>{courseText("Reveal")}</span>
       </button>
     )}
   </>

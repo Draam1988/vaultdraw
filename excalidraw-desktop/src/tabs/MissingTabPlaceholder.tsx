@@ -1,3 +1,4 @@
+import { courseText } from "../localization/courseLanguage";
 /** Tabs: shown instead of the editor when the active tab's file is gone. */
 
 import { Path } from "../components/Path";
@@ -24,7 +25,7 @@ export const MissingTabPlaceholder = ({
         className="vault-tab-missing__btn"
         onClick={onClose}
       >
-        Close tab
+        {courseText("Close tab")}
       </button>
       <button
         type="button"

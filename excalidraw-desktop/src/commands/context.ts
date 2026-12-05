@@ -81,6 +81,7 @@ export function readContext(doc: Document, app: AppContext): CommandContext {
     // down so the presentation's own keys win. Reads a custom key only if one is defined.
     modalOpen:
       !!doc.querySelector(".vault-modal-backdrop") ||
+      !!active?.closest("[data-voice-transcript]") ||
       readCustomContextKey(PRESENT_KEY),
     // listNav.ts sets the attribute only while a list is registered.
     // A button inside a row (More actions) takes its own Enter and Space (toimprove 239).

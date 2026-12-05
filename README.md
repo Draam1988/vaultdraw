@@ -1,9 +1,58 @@
-<h1 align="center">
+# Vaultdraw Course
+
+[Русский](#русский) · [English](#english) · [Vaultdraw upstream](#vaultdraw-upstream)
+
+## Русский
+
+Vaultdraw Course — форк [Vaultdraw](https://github.com/Vaultdraw/vaultdraw) для подготовки и показа лекций на досках Excalidraw. Доски хранятся локально в файлах `.excalidraw`.
+
+### Что добавлено
+
+- **Русский интерфейс** приложения и редактора, включая первый запуск, настройки, палитру команд и системное меню macOS.
+- **Режим «Показать лекцию».** Панели редактирования скрываются, а открытые вкладки остаются доступны. Можно менять масштаб, пользоваться лазерной указкой (`K`) и добавлять стикеры на доступную для записи доску. `Esc` возвращает к редактированию.
+- **Быстрые переходы по доске.** Поставьте именованный маркер в нужной точке и укажите его имя в свойствах кнопки. В режиме показа клик по кнопке плавно центрирует эту точку и при необходимости меняет масштаб. Маркеры видны при редактировании, в режиме показа остаются кнопки.
+- **Свободная стрелка.** Выберите этот тип в настройках инструмента «Стрелка», чтобы нарисовать стрелку по произвольной траектории одним движением.
+- **Голосовые заметки на macOS.** Записывайте с микрофона или перетаскивайте аудиофайл на доску. Записи можно воспроизводить прямо на доске, в том числе при показе лекции. Для локальной расшифровки на русском или английском нужна macOS 26 или новее. Для первой загрузки языковой модели может понадобиться интернет. Аудио и текст расшифровок хранятся в данных приложения. Файл `.excalidraw` хранит ссылку на заметку.
+
+[Сборка для macOS](#build-on-macos)
+
+## English
+
+Vaultdraw Course is a fork of [Vaultdraw](https://github.com/Vaultdraw/vaultdraw) for preparing and presenting lectures on Excalidraw boards. Boards are stored locally as `.excalidraw` files.
+
+### What's new
+
+- **Russian interface** for the app and editor, including first-run setup, settings, the command palette, and the macOS menu.
+- **Lecture presentation mode.** Editing panels are hidden and open tabs stay available. You can change zoom, use the laser pointer (`K`), and add sticky notes to a writable board. Press `Esc` to return to editing.
+- **Quick jumps on the board.** Place a named marker at your destination and enter its name in a jump button's properties. During a lecture, clicking the button smoothly centers that point and applies the optional zoom. Markers are visible while editing, and the buttons remain visible during the presentation.
+- **Freehand arrows.** Choose the Freehand arrow type in the Arrow tool to draw an arrow along a freeform path in one stroke.
+- **Voice notes on macOS.** Record with the microphone or drag an audio file onto the board. Play recordings on the board, including during a lecture. On-device transcription in Russian or English requires macOS 26 or later. The initial language model download may require an internet connection. Audio and transcripts live in the app's local data. The `.excalidraw` file stores a reference to the note.
+
+## Build on macOS
+
+Для сборки нужны Node.js, Rust и Xcode с SDK macOS 26 или новее.
+
+The build requires Node.js, Rust, and Xcode with the macOS 26 SDK or later.
+
+```bash
+npx --yes yarn@1.22.22 install --frozen-lockfile
+cd excalidraw-desktop
+VITE_VAULTDRAW_COURSE_LANG=ru npx --yes yarn@1.22.22 tauri build --bundles app \
+  --config '{"productName":"Vaultdraw Course","identifier":"app.vaultdraw.course"}'
+```
+
+Собранное приложение появится в папке `excalidraw-desktop/src-tauri/target/release/bundle/macos/`.
+
+The build writes `Vaultdraw Course.app` to `excalidraw-desktop/src-tauri/target/release/bundle/macos/`.
+
+## Vaultdraw upstream
+
+<div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/svg/lockup-dark.svg">
     <img src="docs/assets/brand/svg/lockup-light.svg" alt="Vaultdraw" width="440">
   </picture>
-</h1>
+</div>
 
 <p align="center">Your Excalidraw drawings, in a folder you own.</p>
 

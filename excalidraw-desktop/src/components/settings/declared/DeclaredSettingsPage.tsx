@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import {
   allowsScope,
   effectiveSetting,
@@ -170,7 +172,11 @@ const DeclaredRow = ({
             className="vault-scope-badge"
             data-overridden={overridden || undefined}
           >
-            <span>{overridden ? "Overridden" : "Inherited from global"}</span>
+            <span>
+              {overridden
+                ? courseText("Overridden")
+                : courseText("Inherited from global")}
+            </span>
             {overridden && (
               <button
                 type="button"
@@ -178,7 +184,7 @@ const DeclaredRow = ({
                 aria-label={`Reset ${decl.title} to global`}
                 onClick={() => write(undefined, "vault")}
               >
-                Reset to global
+                {courseText("Reset to global")}
               </button>
             )}
           </span>

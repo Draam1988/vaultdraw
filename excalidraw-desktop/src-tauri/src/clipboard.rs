@@ -12,12 +12,14 @@ const PNG_SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
 pub enum Kind {
     Png,
     Svg,
+    Text,
 }
 
 pub fn parse_kind(value: &str) -> Result<Kind> {
     match value {
         "png" => Ok(Kind::Png),
         "svg" => Ok(Kind::Svg),
+        "text" => Ok(Kind::Text),
         other => Err(err("INVALID_ARGUMENT", format!("Unknown clipboard kind: {other}"))),
     }
 }
@@ -121,6 +123,7 @@ mod mac {
             };
             match kind {
                 Kind::Png => set_data(&bytes, "public.png"),
+                Kind::Text => set_data(&bytes, "public.utf8-plain-text"),
                 Kind::Svg => {
                     let text = validate_svg(&bytes)?;
                     set_data(&bytes, "public.svg-image")?;
@@ -153,6 +156,7 @@ fn validate(kind: Kind, bytes: &[u8]) -> Result<()> {
     match kind {
         Kind::Png => validate_png(bytes),
         Kind::Svg => validate_svg(bytes).map(|_| ()),
+        Kind::Text => std::str::from_utf8(bytes).map(|_| ()).map_err(|_| err("INVALID_ARGUMENT", "Text is not valid UTF-8")),
     }
 }
 

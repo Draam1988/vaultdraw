@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { courseText } from "../localization/courseLanguage";
+
 import { setOfflineMode } from "../network/offlineMode";
 import {
   getPreferences,
@@ -22,10 +24,12 @@ export const OfflineBadge = ({ win = window }: { win?: Window }) => {
       type="button"
       className="vault-badge vault-badge--offline"
       data-testid="offline-badge"
-      title="Offline mode is on: no internet features. Click to turn it off."
+      title={courseText(
+        "Offline mode is on: no internet features. Click to turn it off.",
+      )}
       onClick={() => setOfflineMode(false, win)}
     >
-      Offline
+      {courseText("Offline")}
     </button>
   );
 };

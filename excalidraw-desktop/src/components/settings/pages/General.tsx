@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import {
   requestResetOverrides,
   runConfigCheck,
@@ -39,7 +41,7 @@ const LayerList = ({
   layers: readonly LayerPayload[];
   onOpen: (layer: LayerPayload) => void;
 }) => (
-  <ul className="vault-config-layers" aria-label="Config files">
+  <ul className="vault-config-layers" aria-label={courseText("Config files")}>
     {layers.map((layer) => {
       const overrides = layer.kind === "overrides";
       const included = layer.kind === "include" || layer.kind === "profile";
@@ -63,7 +65,7 @@ const LayerList = ({
               data-status={layer.status}
             >
               {overrides
-                ? "Settings changes, wins"
+                ? courseText("Settings changes, wins")
                 : layer.kind === "profile"
                 ? "profile, over config.toml"
                 : included
@@ -83,7 +85,7 @@ const LayerList = ({
             aria-label={`Open ${fileName}`}
             disabled={included && layer.status === "missing"}
           >
-            Open
+            {courseText("Open")}
           </button>
         </li>
       );
@@ -196,7 +198,7 @@ const ConfigFileSetting = () => {
           {settingsStatus.problems.length > 0 && (
             <ul
               className="vault-config-problems"
-              aria-label="Problems in config files"
+              aria-label={courseText("Problems in config files")}
             >
               {settingsStatus.problems.map((problem) => (
                 <li
@@ -230,7 +232,7 @@ const ConfigFileSetting = () => {
           onClick={() => void handleOpen()}
         >
           <IconFolder />
-          <span>Open config folder</span>
+          <span>{courseText("Open config folder")}</span>
         </button>
         <button
           type="button"
@@ -238,7 +240,7 @@ const ConfigFileSetting = () => {
           onClick={() => void handleReload()}
         >
           <IconRefresh />
-          <span>Reload</span>
+          <span>{courseText("Reload")}</span>
         </button>
         <button
           type="button"
@@ -246,7 +248,7 @@ const ConfigFileSetting = () => {
           title="Check the config files for unknown keys and invalid values, with line numbers"
           onClick={() => void runConfigCheck()}
         >
-          <span>Check</span>
+          <span>{courseText("Check")}</span>
         </button>
         <button
           type="button"
@@ -281,7 +283,7 @@ const ProfileSetting = () => {
       <div className="vault-config-actions">
         <select
           className="vault-input"
-          aria-label="Profile"
+          aria-label={courseText("Profile")}
           value={active}
           onChange={(e) => {
             setError(null);
@@ -301,14 +303,14 @@ const ProfileSetting = () => {
           className="vault-btn vault-btn--sm"
           onClick={() => void openProfileDialog("new")}
         >
-          New profile
+          {courseText("New profile")}
         </button>
         <button
           type="button"
           className="vault-btn vault-btn--sm"
           onClick={() => void openProfileDialog("duplicate")}
         >
-          Duplicate
+          {courseText("Duplicate")}
         </button>
         <button
           type="button"
@@ -316,7 +318,7 @@ const ProfileSetting = () => {
           onClick={() => void openProfileDialog("delete")}
           disabled={names.length < 2}
         >
-          Delete
+          {courseText("Delete")}
         </button>
       </div>
       {error && (
@@ -339,14 +341,14 @@ const BackupSetting = () => {
           className="vault-btn vault-btn--sm"
           onClick={run(BACKUP_COMMAND_IDS.backup)}
         >
-          Back up vault…
+          {courseText("Back up vault…")}
         </button>
         <button
           type="button"
           className="vault-btn vault-btn--sm"
           onClick={run(BACKUP_COMMAND_IDS.restore)}
         >
-          Restore from backup…
+          {courseText("Restore from backup…")}
         </button>
       </div>
     </SettingRow>

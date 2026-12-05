@@ -9,6 +9,7 @@ import type { CommandDefinition } from "../commands/types";
 
 /** Context key true while focus mode is on (see useLayout.ts). */
 export const FOCUS_CONTEXT_KEY = "focus.active";
+export const LECTURE_CONTEXT_KEY = "lecture.active";
 
 export const LAYOUT_PRESET_PREFIX = "layout.preset.";
 
@@ -20,6 +21,8 @@ export const LAYOUT_COMMAND_IDS = {
   reset: "layout.reset",
   toggleHeader: "layout.toggleHeader",
   toggleFooter: "layout.toggleFooter",
+  presentLecture: "view.presentLecture",
+  exitLecture: "view.exitLecture",
 } as const;
 
 export const presetCommandId = (name: string): string =>
@@ -36,6 +39,28 @@ export const presetCommand = (name: string): CommandDefinition => ({
 });
 
 export const LAYOUT_COMMANDS: readonly CommandDefinition[] = [
+  {
+    id: LAYOUT_COMMAND_IDS.presentLecture,
+    title: "Present lecture",
+    category: "View",
+    keys: { default: [] },
+    when: ["drawingOpen", "!modalOpen"],
+  },
+  {
+    id: LAYOUT_COMMAND_IDS.exitLecture,
+    title: "Exit lecture presentation",
+    category: "View",
+    keys: { default: ["Escape"] },
+    when: [
+      LECTURE_CONTEXT_KEY,
+      "!modalOpen",
+      "!textEditing",
+      "!listFocus",
+      "!graphFocus",
+      "!galleryFocus",
+    ],
+    palette: false,
+  },
   {
     id: LAYOUT_COMMAND_IDS.focus,
     title: "Layout: Focus mode",
@@ -62,6 +87,7 @@ export const LAYOUT_COMMANDS: readonly CommandDefinition[] = [
     // and never over a dialog or a text edit.
     when: [
       FOCUS_CONTEXT_KEY,
+      `!${LECTURE_CONTEXT_KEY}`,
       "!modalOpen",
       "!textEditing",
       "!listFocus",

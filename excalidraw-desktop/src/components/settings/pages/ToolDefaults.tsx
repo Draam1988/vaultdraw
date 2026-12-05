@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import {
   ARROWHEAD_VALUES,
   ARROW_TYPE_VALUES,
@@ -162,7 +164,7 @@ const NumberControl = ({
       className="vault-input vault-input--number"
       data-testid={testId}
       aria-label={label}
-      placeholder="Default"
+      placeholder={courseText("Default")}
       min={limits.min}
       max={limits.max}
       step={limits.step}

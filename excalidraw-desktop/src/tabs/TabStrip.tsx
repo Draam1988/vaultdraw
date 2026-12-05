@@ -1,9 +1,3 @@
-/**
- * Tabs (F5): the tab strip (PLAN.md §3). Subscribes to the tab store only, so
- * canvas edits and view changes never re-render it. WAI-ARIA tabs pattern with
- * manual activation (arrows move focus, Enter/Space activate).
- */
-
 import {
   memo,
   useCallback,
@@ -12,6 +6,13 @@ import {
   useRef,
   useState,
 } from "react";
+
+import { courseText } from "../localization/courseLanguage";
+/**
+ * Tabs (F5): the tab strip (PLAN.md §3). Subscribes to the tab store only, so
+ * canvas edits and view changes never re-render it. WAI-ARIA tabs pattern with
+ * manual activation (arrows move focus, Enter/Space activate).
+ */
 
 import {
   IconAlert,
@@ -42,6 +43,7 @@ export interface TabStripProps {
   onActivate: (id: TabId) => void;
   onClose: (id: TabId) => void;
   onNewTab: () => void;
+  navigationOnly?: boolean;
   /** Save state of the active tab (background tabs are always saved). */
   activeStatus?: TabStripStatus;
   onTogglePin?: (id: TabId) => void;
@@ -70,9 +72,9 @@ interface TabItemProps {
   /** Save state; only ever non-"saved" for the active tab. */
   status: TabStripStatus;
   onActivate: (id: TabId) => void;
-  onClose: (id: TabId) => void;
+  onClose?: (id: TabId) => void;
   onFocusTab: (id: TabId) => void;
-  onMenu: (id: TabId, x: number, y: number) => void;
+  onMenu?: (id: TabId, x: number, y: number) => void;
   onPointerDown: (e: PointerEvent<HTMLElement>, id: TabId) => void;
   wasDrag: () => boolean;
 }
@@ -124,13 +126,13 @@ const TabItem = memo(
             e.preventDefault();
             // Pinned tabs ignore middle click (Cmd+W rule); the menu still closes them.
             if (!tab.pinned) {
-              onClose(tab.id);
+              onClose?.(tab.id);
             }
           }
         }}
         onContextMenu={(e) => {
           e.preventDefault();
-          onMenu(tab.id, e.clientX, e.clientY);
+          onMenu?.(tab.id, e.clientX, e.clientY);
         }}
         onFocus={() => onFocusTab(tab.id)}
       >
@@ -147,37 +149,41 @@ const TabItem = memo(
                 className="vault-tabs__warn"
                 role="img"
                 aria-label={
-                  status === "conflict" ? "Save conflict" : "Save failed"
+                  status === "conflict"
+                    ? courseText("Save conflict")
+                    : courseText("Save failed")
                 }
               >
                 <IconAlert />
               </span>
             )}
-            <button
-              type="button"
-              className={`vault-tabs__close${
-                status === "dirty" ? " vault-tabs__close--dirty" : ""
-              }`}
-              data-testid="vault-tab-close"
-              tabIndex={-1}
-              aria-label={`Close ${label}`}
-              onMouseDown={keepFocus}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose(tab.id);
-              }}
-            >
-              {/* Unsaved: a dot in the close button's place, so the tab never
+            {onClose && (
+              <button
+                type="button"
+                className={`vault-tabs__close${
+                  status === "dirty" ? " vault-tabs__close--dirty" : ""
+                }`}
+                data-testid="vault-tab-close"
+                tabIndex={-1}
+                aria-label={`Close ${label}`}
+                onMouseDown={keepFocus}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onClose(tab.id);
+                }}
+              >
+                {/* Unsaved: a dot in the close button's place, so the tab never
                   changes width; hovering the tab shows the close icon (Zed). */}
-              {status === "dirty" && (
-                <span
-                  className="vault-tabs__dot"
-                  role="img"
-                  aria-label="Unsaved changes"
-                />
-              )}
-              <IconClose width={12} height={12} />
-            </button>
+                {status === "dirty" && (
+                  <span
+                    className="vault-tabs__dot"
+                    role="img"
+                    aria-label={courseText("Unsaved changes")}
+                  />
+                )}
+                <IconClose width={12} height={12} />
+              </button>
+            )}
           </>
         )}
       </div>
@@ -193,6 +199,7 @@ export const TabStrip = memo(
     onActivate,
     onClose,
     onNewTab,
+    navigationOnly = false,
     activeStatus = "saved",
     onTogglePin,
     onMove,
@@ -324,7 +331,7 @@ export const TabStrip = memo(
       listRef,
       indicatorRef,
       getTabs,
-      onMove,
+      onMove: navigationOnly ? undefined : onMove,
     });
 
     const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -341,6 +348,9 @@ export const TabStrip = memo(
       };
       if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
         e.preventDefault();
+        if (navigationOnly) {
+          return;
+        }
         const r = el!.getBoundingClientRect();
         return onMenu(tabs[index].id, r.left, r.bottom);
       }
@@ -359,6 +369,9 @@ export const TabStrip = memo(
           return onActivate(tabs[index].id);
         case "Delete": {
           e.preventDefault();
+          if (navigationOnly) {
+            return;
+          }
           const neighbor = tabs[index + 1] ?? tabs[index - 1];
           pendingFocus.current = neighbor ? neighbor.id : null;
           return onClose(tabs[index].id);
@@ -392,12 +405,12 @@ export const TabStrip = memo(
         className={narrow ? "vault-tabs vault-tabs--narrow" : "vault-tabs"}
         data-testid="vault-tabs"
         ref={stripRef}
-        onDoubleClick={onStripDoubleClick}
+        onDoubleClick={navigationOnly ? undefined : onStripDoubleClick}
       >
         <div
           className="vault-tabs__list"
           role="tablist"
-          aria-label="Open drawings"
+          aria-label={courseText("Open drawings")}
           ref={listRef}
           onKeyDown={onKeyDown}
           onWheel={onWheel}
@@ -414,9 +427,9 @@ export const TabStrip = memo(
                 tabStop={tab.id === tabStop}
                 status={isActive ? activeStatus : "saved"}
                 onActivate={onActivate}
-                onClose={onClose}
+                onClose={navigationOnly ? undefined : onClose}
                 onFocusTab={onFocusTab}
-                onMenu={onMenu}
+                onMenu={navigationOnly ? undefined : onMenu}
                 onPointerDown={onTabPointerDown}
                 wasDrag={wasDrag}
               />
@@ -429,17 +442,19 @@ export const TabStrip = memo(
           hidden
           aria-hidden="true"
         />
-        <button
-          type="button"
-          className="vault-tabs__new"
-          data-testid="vault-tab-new"
-          aria-label="New tab"
-          title="New tab"
-          onMouseDown={keepFocus}
-          onClick={onNewTab}
-        >
-          <IconPlus width={14} height={14} />
-        </button>
+        {!navigationOnly && (
+          <button
+            type="button"
+            className="vault-tabs__new"
+            data-testid="vault-tab-new"
+            aria-label={courseText("New tab")}
+            title={courseText("New tab")}
+            onMouseDown={keepFocus}
+            onClick={onNewTab}
+          >
+            <IconPlus width={14} height={14} />
+          </button>
+        )}
         {narrow ? (
           // "1 / 1" says nothing and takes the room the only tab needs (hunter A-7).
           tabs.length > 1 && (
@@ -447,7 +462,7 @@ export const TabStrip = memo(
               type="button"
               className="vault-tabs__count"
               data-testid="vault-tab-count"
-              aria-label="Show open tabs"
+              aria-label={courseText("Show open tabs")}
               aria-haspopup="listbox"
               aria-expanded={listOpen}
               onMouseDown={keepFocus}
@@ -461,8 +476,8 @@ export const TabStrip = memo(
             type="button"
             className="vault-tabs__overflow"
             data-testid="vault-tab-overflow"
-            aria-label="Show open tabs"
-            title="Show open tabs"
+            aria-label={courseText("Show open tabs")}
+            title={courseText("Show open tabs")}
             aria-haspopup="listbox"
             aria-expanded={listOpen}
             onMouseDown={keepFocus}
@@ -485,7 +500,7 @@ export const TabStrip = memo(
             onDismiss={dismissList}
           />
         )}
-        {menu && menuTab && (
+        {!navigationOnly && menu && menuTab && (
           <TabContextMenu
             tab={menuTab}
             x={menu.x}

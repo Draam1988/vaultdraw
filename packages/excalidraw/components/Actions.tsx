@@ -4,7 +4,7 @@ import { Popover } from "radix-ui";
 
 import { CLASSES } from "@excalidraw/common";
 
-import { isArrowElement } from "@excalidraw/element";
+import { getArrowType, isArrowElement } from "@excalidraw/element";
 
 import type {
   ExcalidrawElement,
@@ -33,6 +33,7 @@ import {
   sharpArrowIcon,
   roundArrowIcon,
   elbowArrowIcon,
+  freehandArrowIcon,
   TextSizeIcon,
   adjustmentsIcon,
   DotsHorizontalIcon,
@@ -360,16 +361,8 @@ const CombinedArrowProperties = ({
               const arrowType = getFormValue(
                 targetElements,
                 app,
-                (element) => {
-                  if (isArrowElement(element)) {
-                    return element.elbowed
-                      ? "elbow"
-                      : element.roundness
-                      ? "round"
-                      : "sharp";
-                  }
-                  return null;
-                },
+                (element) =>
+                  isArrowElement(element) ? getArrowType(element) : null,
                 (element) => isArrowElement(element),
                 (hasSelection) =>
                   hasSelection ? null : appState.currentItemArrowType,
@@ -377,6 +370,9 @@ const CombinedArrowProperties = ({
 
               if (arrowType === "elbow") {
                 return elbowArrowIcon;
+              }
+              if (arrowType === "freehand") {
+                return freehandArrowIcon;
               }
               if (arrowType === "round") {
                 return roundArrowIcon;

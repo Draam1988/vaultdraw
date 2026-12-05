@@ -1,3 +1,4 @@
+import { courseText } from "../../localization/courseLanguage";
 import { ChoiceGroup } from "../controls";
 
 import type { StepProps, VaultChoice } from "../types";
@@ -30,8 +31,8 @@ export const Vault = ({ env }: StepProps) => {
   if (env.hasVault) {
     options.push({
       id: "keep",
-      label: "Keep the vault that is open",
-      hint: "Nothing is opened or changed.",
+      label: courseText("Keep the vault that is open"),
+      hint: courseText("Nothing is opened or changed."),
       choice: { kind: "keep" },
     });
   }
@@ -39,33 +40,37 @@ export const Vault = ({ env }: StepProps) => {
     options.push({
       id: `recent:${path}`,
       label: path,
-      hint: "A vault you used before.",
+      hint: courseText("A vault you used before."),
       choice: { kind: "recent", path },
     });
   }
   options.push(
     {
       id: "open",
-      label: "Open a folder",
-      hint: "Use a folder of drawings you already have. Nothing in it changes until you save.",
+      label: courseText("Open a folder"),
+      hint: courseText(
+        "Use a folder of drawings you already have. Nothing in it changes until you save.",
+      ),
       choice: { kind: "open" },
     },
     {
       id: "create",
-      label: "Create a new vault",
-      hint: "Start with a new, empty folder.",
+      label: courseText("Create a new vault"),
+      hint: courseText("Start with a new, empty folder."),
       choice: { kind: "create" },
     },
     {
       id: "obsidian",
-      label: "Open an Obsidian vault",
-      hint: "Your notes stay as they are; nothing is converted unless you import.",
+      label: courseText("Open an Obsidian vault"),
+      hint: courseText(
+        "Your notes stay as they are; nothing is converted unless you import.",
+      ),
       choice: { kind: "obsidian" },
     },
     {
       id: "none",
-      label: "Decide later",
-      hint: "You will see the vault picker next.",
+      label: courseText("Decide later"),
+      hint: courseText("You will see the vault picker next."),
       choice: { kind: "none" },
     },
   );
@@ -74,7 +79,7 @@ export const Vault = ({ env }: StepProps) => {
     <>
       <ChoiceGroup<string>
         name="setup-vault"
-        label="Vault"
+        label={courseText("Vault")}
         value={choiceId(env.vaultChoice)}
         options={options.map((o) => ({
           value: o.id,

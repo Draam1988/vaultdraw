@@ -3,6 +3,7 @@
  */
 
 import { entryDisplayName } from "../vault/fileKind";
+import { courseText } from "../localization/courseLanguage";
 
 import type { Tab } from "./types";
 
@@ -11,7 +12,7 @@ export const HOME_TAB_LABEL = "New tab";
 /** File name without the `.excalidraw` extension; home tab => "New tab". */
 export const tabName = (path: string | null): string => {
   if (path === null) {
-    return HOME_TAB_LABEL;
+    return courseText(HOME_TAB_LABEL);
   }
   const base = path.split("/").pop() ?? path;
   return entryDisplayName(base) || base;

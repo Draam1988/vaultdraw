@@ -1,3 +1,4 @@
+import { courseText } from "../localization/courseLanguage";
 import { drawingStem } from "../vault/fileKind";
 import { useCommandShortcut } from "../commands/useCommandShortcut";
 
@@ -24,6 +25,7 @@ interface VaultHeaderProps {
   onOpenConflict: () => void;
   onOpenRecovery: () => void;
   onSave?: () => void;
+  onPresentLecture?: () => void;
   /** Header "History" button (shown while a drawing is open): history.toggle. */
   onToggleHistory?: () => void;
   /** Read-only badge "Try again" (vault.retryWritable). */
@@ -42,6 +44,7 @@ export const VaultHeader = ({
   onOpenConflict,
   onOpenRecovery,
   onSave,
+  onPresentLecture,
   onToggleHistory,
   onRetryWritable,
 }: VaultHeaderProps) => {
@@ -139,7 +142,7 @@ export const VaultHeader = ({
                 aria-hidden="true"
               >
                 <i className="vault-status__dot" />
-                <span>Saved</span>
+                <span>{courseText("Saved")}</span>
               </span>
             )}
             {saveStatus === "dirty" && (
@@ -152,11 +155,13 @@ export const VaultHeader = ({
                 tabIndex={showUnsaved ? undefined : -1}
                 onClick={onSave}
                 disabled={!onSave || vault.readOnly}
-                title={saveKeys ? `Save now (${saveKeys})` : "Save now"}
-                aria-label="Save drawing"
+                title={
+                  saveKeys ? `Save now (${saveKeys})` : courseText("Save now")
+                }
+                aria-label={courseText("Save drawing")}
               >
                 <span className="vault-status__dot" />
-                <span>Unsaved</span>
+                <span>{courseText("Unsaved")}</span>
               </button>
             )}
             {saveStatus === "saving" && (
@@ -165,7 +170,7 @@ export const VaultHeader = ({
                 aria-hidden="true"
               >
                 <span className="vault-spinner" />
-                <span>Saving…</span>
+                <span>{courseText("Saving…")}</span>
               </span>
             )}
             {saveStatus === "conflict" && (
@@ -179,7 +184,7 @@ export const VaultHeader = ({
                 }
               >
                 <IconAlert />
-                <span>Conflict</span>
+                <span>{courseText("Conflict")}</span>
               </button>
             )}
             {saveStatus === "error" && (
@@ -190,7 +195,7 @@ export const VaultHeader = ({
                 title={saveError ?? "Error saving file. Click for details."}
               >
                 <IconAlert />
-                <span>Not saved</span>
+                <span>{courseText("Not saved")}</span>
               </button>
             )}
           </>
@@ -198,6 +203,15 @@ export const VaultHeader = ({
       </div>
 
       <div className="vault-header__right">
+        {onPresentLecture && (
+          <button
+            type="button"
+            className="vault-badge"
+            onClick={onPresentLecture}
+          >
+            {courseText("Present lecture")}
+          </button>
+        )}
         {activePath && onToggleHistory && (
           <HistoryButton onClick={onToggleHistory} />
         )}
@@ -205,10 +219,14 @@ export const VaultHeader = ({
           type="button"
           className="vault-ibtn"
           onClick={onToggleNavigator}
-          title={`${navigatorCollapsed ? "Show navigator" : "Hide navigator"}${
-            toggleKeys ? ` (${toggleKeys})` : ""
-          }`}
-          aria-label={navigatorCollapsed ? "Show navigator" : "Hide navigator"}
+          title={`${courseText(
+            navigatorCollapsed ? "Show navigator" : "Hide navigator",
+          )}${toggleKeys ? ` (${toggleKeys})` : ""}`}
+          aria-label={
+            navigatorCollapsed
+              ? courseText("Show navigator")
+              : courseText("Hide navigator")
+          }
           aria-expanded={!navigatorCollapsed}
         >
           <IconSidebar />

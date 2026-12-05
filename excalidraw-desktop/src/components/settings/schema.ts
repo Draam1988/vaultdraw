@@ -9,6 +9,8 @@
 
 import { withoutShortcuts } from "../../commands/shortcutText";
 import { foldKey } from "../../search/foldKey";
+import { courseText, isRussianCourse } from "../../localization/courseLanguage";
+import { settingsRu } from "../../localization/settingsRu";
 import { hasAllWords, queryWords } from "../../search/matchWords";
 import {
   HISTORY_SETTINGS_PAGES,
@@ -61,7 +63,7 @@ export interface SettingsPage {
  * Sidebar order. A page with no available settings is not shown; Hotkeys is
  * a custom page backed by the single "hotkeys-list" row.
  */
-export const SETTINGS_PAGES: readonly SettingsPage[] = [
+const settingPages: readonly SettingsPage[] = [
   { id: "general", label: "General", group: "App" },
   { id: "appearance", label: "Appearance", group: "App" },
   { id: "page", label: "Page", group: "App" },
@@ -89,6 +91,14 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: "control", label: "Control", group: "Advanced" },
   { id: "about", label: "About", group: "Advanced" },
 ];
+
+export const SETTINGS_PAGES: readonly SettingsPage[] = settingPages.map(
+  (page) => ({
+    ...page,
+    label: courseText(page.label),
+    intro: page.intro && courseText(page.intro),
+  }),
+);
 
 /** Sidebar groups, in order (Obsidian's "Options" / "Core plugins"; VS Code's tree). */
 export const SETTINGS_GROUPS = [
@@ -141,7 +151,7 @@ export interface SettingSchema {
   heading?: string;
 }
 
-export const SETTINGS_SCHEMA: readonly SettingSchema[] = [
+const settingSchema: readonly SettingSchema[] = [
   // ---- General ----
   {
     id: "profile",
@@ -1280,6 +1290,32 @@ export const SETTINGS_SCHEMA: readonly SettingSchema[] = [
     ],
   },
 ];
+
+export const SETTINGS_SCHEMA: readonly SettingSchema[] = isRussianCourse
+  ? settingSchema.map((row) => {
+      const headingLevel = /^markdown-h([1-6])-size$/.exec(row.id)?.[1];
+      const translated =
+        settingsRu[row.id] ??
+        (headingLevel
+          ? [
+              `Размер заголовка ${headingLevel}`,
+              "Размер заголовка относительно основного текста.",
+            ]
+          : row.section && row.id.startsWith("tool-")
+          ? [
+              courseText(row.label),
+              "Стиль по умолчанию для новых элементов этого инструмента.",
+            ]
+          : [courseText(row.label), courseText(row.description)]);
+      return {
+        ...row,
+        label: translated[0],
+        description: translated[1],
+        heading: row.heading && courseText(row.heading),
+        keywords: [...row.keywords, row.label],
+      };
+    })
+  : settingSchema;
 
 const BY_ID = new Map(SETTINGS_SCHEMA.map((s) => [s.id, s]));
 

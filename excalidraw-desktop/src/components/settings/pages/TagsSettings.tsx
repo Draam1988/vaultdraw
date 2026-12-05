@@ -1,3 +1,4 @@
+import { courseText } from "../../../localization/courseLanguage";
 import { SettingRow } from "../SettingRow";
 import { useSettings, type SettingControls } from "../SettingsContext";
 
@@ -6,8 +7,8 @@ import { Switch } from "./controls";
 import type { TagSort } from "../../../tags/types";
 
 const SORTS: readonly { val: TagSort; label: string }[] = [
-  { val: "name", label: "By name" },
-  { val: "count", label: "By number of files" },
+  { val: "name", label: courseText("By name") },
+  { val: "count", label: courseText("By number of files") },
 ];
 
 const AutocompleteSetting = () => {

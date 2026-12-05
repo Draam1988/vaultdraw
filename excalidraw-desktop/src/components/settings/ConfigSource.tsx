@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 
+import { courseText } from "../../localization/courseLanguage";
+
 import { keySource, type KeySource } from "../../vault/configSources";
 import {
   openConfigFile,
@@ -105,11 +107,11 @@ export const ConfigSourceNote = ({
   if (fromOverrides) {
     text = source.hidden ? (
       <>
-        Changed in Settings. <code>{source.hidden.file}</code> says{" "}
-        <code>{show(source.hidden.value)}</code>.
+        {courseText("Changed in Settings.")} <code>{source.hidden.file}</code>{" "}
+        says <code>{show(source.hidden.value)}</code>.
       </>
     ) : (
-      <>Changed in Settings.</>
+      <>{courseText("Changed in Settings.")}</>
     );
     actions.push(
       source.hidden
@@ -136,7 +138,11 @@ export const ConfigSourceNote = ({
         ),
   );
   return (
-    <div className="vault-source-note" role="group" aria-label="Value source">
+    <div
+      className="vault-source-note"
+      role="group"
+      aria-label={courseText("Value source")}
+    >
       <span>{text}</span>
       <span className="vault-source-note__actions">{actions}</span>
       {error && (

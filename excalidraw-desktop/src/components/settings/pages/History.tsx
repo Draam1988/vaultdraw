@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { courseText } from "../../../localization/courseLanguage";
+
 import { desktopHistoryRepository } from "../../../history/DesktopHistoryRepository";
 import { useHistoryBridge } from "../../../history/historyBridge";
 import { deleteAllConfirm } from "../../../history/historyConfirms";
@@ -108,7 +110,7 @@ const EnabledSetting = () => (
     {(value, onChange) => (
       <Switch
         checked={value}
-        label="Enable history"
+        label={courseText("Enable history")}
         onChange={(next) => onChange(next)}
       />
     )}
@@ -228,7 +230,7 @@ export const UsageBar = ({
         <div
           className="vault-history-usage__bar"
           role="progressbar"
-          aria-label="History size"
+          aria-label={courseText("History size")}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(pct)}
@@ -311,7 +313,7 @@ const HighlightSetting = () => (
     {(value, onChange) => (
       <Switch
         checked={value}
-        label="Highlight changes in preview"
+        label={courseText("Highlight changes in preview")}
         onChange={(next) => onChange(next)}
       />
     )}
@@ -340,7 +342,9 @@ const GitSetting = () => {
             );
         }}
       >
-        {excluded ? "Excluded" : "Exclude history from git"}
+        {excluded
+          ? courseText("Excluded")
+          : courseText("Exclude history from git")}
       </button>
     </SettingRow>
   );
@@ -380,7 +384,7 @@ const DeleteAllSetting = () => {
         disabled={!handle || !path || readOnly}
         onClick={() => setConfirming(true)}
       >
-        Delete all history…
+        {courseText("Delete all history…")}
       </button>
       {confirming && path && (
         <ConfirmModal

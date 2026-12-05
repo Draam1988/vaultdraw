@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "externalBin": ["binaries/vaultdraw", "binaries/vaultdraw-speech"],
+    "macOS": {
+      "entitlements": "AudioInput.entitlements"
+    }
+  }
+}

@@ -59,6 +59,7 @@ import {
 
 import {
   isArrowElement,
+  getArrowType,
   isBoundToContainer,
   isElbowArrow,
   isLinearElement,
@@ -154,6 +155,7 @@ import {
   sharpArrowIcon,
   roundArrowIcon,
   elbowArrowIcon,
+  freehandArrowIcon,
   ArrowheadCardinalityExactlyOneIcon,
   ArrowheadCardinalityManyIcon,
   ArrowheadCardinalityOneIcon,
@@ -2191,12 +2193,15 @@ export const actionChangeArrowType = register<keyof typeof ARROW_TYPE>({
         x: value === ARROW_TYPE.elbow ? startPoint[0] : el.x,
         y: value === ARROW_TYPE.elbow ? startPoint[1] : el.y,
         roundness:
-          value === ARROW_TYPE.round
+          value === ARROW_TYPE.round || value === ARROW_TYPE.freehand
             ? {
                 type: ROUNDNESS.PROPORTIONAL_RADIUS,
               }
             : null,
         elbowed: value === ARROW_TYPE.elbow,
+        ...(value === ARROW_TYPE.freehand || el.freehand
+          ? { freehand: value === ARROW_TYPE.freehand ? true : undefined }
+          : {}),
         angle: value === ARROW_TYPE.elbow ? (0 as Radians) : el.angle,
         points:
           value === ARROW_TYPE.elbow || el.elbowed
@@ -2394,21 +2399,18 @@ export const actionChangeArrowType = register<keyof typeof ARROW_TYPE>({
                 icon: elbowArrowIcon,
                 testId: "elbow-arrow",
               },
+              {
+                value: ARROW_TYPE.freehand,
+                text: t("labels.arrowtype_freehand"),
+                icon: freehandArrowIcon,
+                testId: "freehand-arrow",
+              },
             ]}
             value={getFormValue(
               elements,
               app,
-              (element) => {
-                if (isArrowElement(element)) {
-                  return element.elbowed
-                    ? ARROW_TYPE.elbow
-                    : element.roundness
-                    ? ARROW_TYPE.round
-                    : ARROW_TYPE.sharp;
-                }
-
-                return null;
-              },
+              (element) =>
+                isArrowElement(element) ? getArrowType(element) : null,
               (element) => isArrowElement(element),
               (hasSelection) =>
                 hasSelection ? null : appState.currentItemArrowType,
