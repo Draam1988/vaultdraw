@@ -27,6 +27,7 @@ dev-dist
 html
 meta*.json
 .claude
+/CLAUDE.md
 
 # Desktop build output and local dependency caches
 excalidraw-desktop/src-tauri/target/
